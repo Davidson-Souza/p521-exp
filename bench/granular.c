@@ -92,6 +92,73 @@ static int same_projective(const p521_gej *a, const p521_gej *b) {
     return p521_fe_equal(&x, &y);
 }
 
+/* Exercise the public exceptional branches and aliases before timing. */
+static void validate_point_formulas(const p521_ge *point, const p521_gej *twice) {
+    p521_ge negative = *point;
+    p521_gej a, r, expected, infinity;
+    p521_gej_cached cached;
+    p521_fe scale, zz, zzz;
+    p521_fe_negate(&negative.y, &negative.y);
+    p521_gej_clear(&infinity);
+    p521_gej_set_ge(&a, point);
+    p521_gej_add_ge_var(&r, &a, point);
+    require(same_projective(&r, twice), "mixed equal points");
+    p521_gej_add_ge_var(&a, &a, &negative);
+    require(same_projective(&a, &infinity), "mixed opposite points in place");
+    p521_gej_add_ge_var(&a, &a, point);
+    p521_gej_double_var(&a, &a);
+    require(same_projective(&a, twice), "mixed infinity and doubling alias");
+    p521_gej_double_var(&r, &infinity);
+    require(same_projective(&r, &infinity), "doubling infinity");
+    a = *twice;
+    p521_fe_clear(&a.y);
+    p521_gej_double_var(&a, &a);
+    require(same_projective(&a, &infinity), "doubling zero Y in place");
+
+    cached.p = *twice;
+    p521_gej_cached_update(&cached);
+    p521_gej_set_ge(&a, point);
+    p521_gej_add_ge_var(&expected, twice, point);
+    p521_gej_add_cached_var(&r, &a, &cached, 0);
+    require(same_projective(&r, &expected), "cached addition");
+    p521_gej_add_cached_var(&a, &a, &cached, 1);
+    p521_gej_set_ge(&r, &negative);
+    require(same_projective(&a, &r), "cached negative digit in place");
+    p521_gej_set_ge(&a, point);
+    p521_gej_add_cached_var(&cached.p, &a, &cached, 0);
+    require(same_projective(&cached.p, &expected), "cached second-input alias");
+
+    /* Distinct Jacobian representatives must still trigger equality/opposition. */
+    cached.p = *twice;
+    p521_fe_set_int(&scale, 7);
+    p521_fe_sqr(&zz, &scale);
+    p521_fe_mul(&zzz, &zz, &scale);
+    p521_fe_mul(&cached.p.x, &cached.p.x, &zz);
+    p521_fe_mul(&cached.p.y, &cached.p.y, &zzz);
+    p521_fe_mul(&cached.p.z, &cached.p.z, &scale);
+    p521_gej_cached_update(&cached);
+    p521_gej_double_var(&expected, twice);
+    p521_gej_add_cached_var(&r, twice, &cached, 0);
+    require(same_projective(&r, &expected), "cached projective equality");
+    p521_gej_add_cached_var(&r, twice, &cached, 1);
+    require(same_projective(&r, &infinity), "cached projective opposition");
+    p521_gej_add_cached_var(&r, &infinity, &cached, 0);
+    require(same_projective(&r, twice), "cached first-input infinity");
+    p521_gej_add_cached_var(&r, &infinity, &cached, 1);
+    p521_fe_negate(&r.y, &r.y);
+    require(same_projective(&r, twice), "cached signed first-input infinity");
+    p521_gej_add_cached_var(&cached.p, &cached.p, &cached, 0);
+    require(same_projective(&cached.p, &expected), "cached both-input alias");
+    p521_gej_cached_update(&cached);
+    p521_gej_add_cached_var(&cached.p, &cached.p, &cached, 1);
+    require(same_projective(&cached.p, &infinity), "cached both-input cancellation");
+    p521_gej_cached_update(&cached);
+    p521_gej_add_cached_var(&r, twice, &cached, 1);
+    require(same_projective(&r, twice), "cached second-input infinity");
+    p521_gej_add_cached_var(&r, &infinity, &cached, 1);
+    require(same_projective(&r, &infinity), "cached both inputs infinity");
+}
+
 /* Independent binary recoding reference: no wNAF and no point tables. */
 static void reference_ecmult(p521_gej *r, const p521_ge *g, const p521_ge *p,
                              const p521_scalar *a, const p521_scalar *b) {
@@ -168,6 +235,7 @@ static void validate_fixture(const p521_context *ctx, p521_scratch *work,
             "compressed SEC1 round trip");
     p521_gej_set_ge(&j, &f->point); p521_gej_double_var(&k, &j);
     require(same_projective(&k, &f->jacobian), "Jacobian doubling");
+    validate_point_formulas(&f->point, &f->jacobian);
     require(p521_ge_set_gej_var(&point, &f->jacobian), "affine conversion finite");
     p521_gej_set_ge(&j, &point);
     require(same_projective(&j, &f->jacobian), "affine conversion equality");
@@ -183,9 +251,19 @@ static void validate_fixture(const p521_context *ctx, p521_scratch *work,
     require(same_projective(&j, &reference), "timed Jacobian doubling reference");
     require(p521_ge_set_gej_var(&step, &f->jacobian), "table step finite");
     for (t = 0; t < P521_TABLE_P; ++t) {
-        require(same_projective(&work->pre_p[t], &next) &&
-                same_projective(&work->pre_p[t], &f->table->pre_p[t]),
+        require(same_projective(&work->pre_p[t].p, &next) &&
+                same_projective(&work->pre_p[t].p, &f->table->pre_p[t].p),
                 "precomputation odd multiple");
+        p521_fe_sqr(&x, &work->pre_p[t].p.z);
+        p521_fe_mul(&y, &x, &work->pre_p[t].p.z);
+        require(p521_fe_equal(&x, &work->pre_p[t].zz) &&
+                p521_fe_equal(&y, &work->pre_p[t].zzz),
+                "precomputation cached powers");
+        p521_fe_sqr(&x, &f->table->pre_p[t].p.z);
+        p521_fe_mul(&y, &x, &f->table->pre_p[t].p.z);
+        require(p521_fe_equal(&x, &f->table->pre_p[t].zz) &&
+                p521_fe_equal(&y, &f->table->pre_p[t].zzz),
+                "fixture cached powers");
         p521_gej_add_ge_var(&next, &next, &step);
     }
     validate_wnaf(f->wa, f->na, &f->sa, P521_WINDOW_G);
@@ -344,7 +422,7 @@ int main(int argc, char **argv) {
     BENCH("sec1_parse_compressed", 10,
           valid = p521_ge_parse(&gout, fixtures[j].compressed, 67, &ctx->b); OBSERVE(gout), gout.y.n[0] + (uint64_t)valid);
     BENCH("variable_point_precompute", 10,
-          precompute(work, &fixtures[j].point); OBSERVE(*work), work->pre_p[P521_TABLE_P - 1].x.n[0]);
+          precompute(work, &fixtures[j].point); OBSERVE(*work), work->pre_p[P521_TABLE_P - 1].p.x.n[0]);
     BENCH("wnaf_pair", 100,
           na = p521_wnaf(wa, &fixtures[j].sa, P521_WINDOW_G);
           nb = p521_wnaf(wb, &fixtures[j].sb, P521_WINDOW_P); OBSERVE(wa); OBSERVE(wb),

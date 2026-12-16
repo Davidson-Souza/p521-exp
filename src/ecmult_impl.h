@@ -24,7 +24,7 @@ struct p521_context_struct {
 
 struct p521_scratch_struct {
     int allocated;
-    p521_gej pre_p[P521_TABLE_P];
+    p521_gej_cached pre_p[P521_TABLE_P];
 };
 
 /* A 521-bit scalar can carry into bit 521. Width 16 digits fit int32_t,
@@ -67,35 +67,35 @@ static void p521_ecmult_add_digit(p521_gej *r, const p521_ge *table, int32_t dig
 }
 
 static void p521_ecmult_precompute_p(p521_scratch *scratch, const p521_ge *p) {
-    p521_gej twice;
+    p521_gej_cached twice;
     size_t i;
-    p521_gej_set_ge(&scratch->pre_p[0], p);
+    p521_gej_set_ge(&scratch->pre_p[0].p, p);
+    p521_fe_set_int(&scratch->pre_p[0].zz, 1);
+    p521_fe_set_int(&scratch->pre_p[0].zzz, 1);
     if (P521_TABLE_P > 1) {
-        p521_gej_double_var(&twice, &scratch->pre_p[0]);
+        p521_gej_double_var(&twice.p, &scratch->pre_p[0].p);
+        p521_gej_cached_update(&twice);
         for (i = 1; i < P521_TABLE_P; ++i) {
-            p521_gej_add_var(&scratch->pre_p[i], &scratch->pre_p[i - 1], &twice);
+            p521_gej_add_cached_var(&scratch->pre_p[i].p,
+                                    &scratch->pre_p[i - 1].p, &twice, 0);
+            p521_gej_cached_update(&scratch->pre_p[i]);
         }
     }
 }
 
-static void p521_ecmult_add_digit_p(p521_gej *r, const p521_gej *table, int32_t digit) {
+static void p521_ecmult_add_digit_p(p521_gej *r, const p521_gej_cached *table,
+                                   int32_t digit) {
     unsigned int index = (unsigned int)(digit < 0 ? -digit : digit) >> 1;
     /* The first odd multiple is the original affine input, Z=1. */
     if (index == 0) {
         p521_ge q;
-        q.x = table[0].x;
-        q.y = table[0].y;
+        q.x = table[0].p.x;
+        q.y = table[0].p.y;
         if (digit < 0) p521_fe_negate(&q.y, &q.y);
         p521_gej_add_ge_var(r, r, &q);
         return;
     }
-    if (digit < 0) {
-        p521_gej q = table[index];
-        p521_fe_negate(&q.y, &q.y);
-        p521_gej_add_var(r, r, &q);
-    } else {
-        p521_gej_add_var(r, r, &table[index]);
-    }
+    p521_gej_add_cached_var(r, r, &table[index], digit < 0);
 }
 
 static void p521_ecmult_var(const p521_context *ctx, p521_scratch *scratch,
@@ -103,8 +103,10 @@ static void p521_ecmult_var(const p521_context *ctx, p521_scratch *scratch,
                             const p521_ge *p, const p521_scalar *b) {
     int32_t wa[522], wb[522];
     int na, nb, bit;
-    /* The variable-point table remains projective, avoiding two inversions
-     * at the cost of Jacobian additions during precomputation and the loop. */
+    /* The table remains projective, with Z^2/Z^3 cached for repeated additions.
+     * For n>1 entries, cache setup is n(M+S), including the reused 2P step;
+     * the n-1 table additions each save 2S. No inversions or loop allocations.
+     * Scratch grows from 3n to 5n field elements; stack usage is width-independent. */
     na = p521_wnaf(wa, a, P521_WINDOW_G);
     nb = p521_wnaf(wb, b, P521_WINDOW_P);
     if (nb != 0) {

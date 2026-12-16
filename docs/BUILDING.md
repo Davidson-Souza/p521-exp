@@ -94,3 +94,84 @@ make compare                     # Go reference comparison; needs Go, Git and re
 ```
 
 The granular script can accept multiple `--binary label=path` arguments and optionally `--cpu auto`; it records samples, checksums and host metadata. Its phases include selection/checksum overhead and are not additive. The comparison's matched public equation workload should not be confused with comparing ECDSA and Schnorr as equivalent protocols. Report compiler, backend, window settings, CPU and measurement conditions. Measurements and AVX2 results in the historical sections of [CURVE.md](../CURVE.md) describe earlier code, not current performance; AVX2 has been removed.
+
+### Measured optimization research
+
+The retained changes combine Granger–Scott 9×58 multiplication, column-wise
+squaring, lower-addition public point formulas, and cached `Z²`/`Z³` in the
+variable-point table. Their bounds and memory tradeoffs are described in the
+[implementation guide](IMPLEMENTATION.md#memory-and-public-group-arithmetic).
+No compiler, ISA, backend-selection, or window defaults changed.
+
+The final matched `aG+bP` run used an AMD Ryzen 5 2500U reported by a KVM guest,
+CPU 0 affinity, GCC 16.2.1 with the default generic `-O3` flags, G6/P5, and
+OpenSSL 4.1.0. Each implementation ran nine rotated samples of 3,000 equations
+over 64 deterministic full-width scalar/point pairs. All implementations also
+matched 85 independent Python-oracle edge/random vectors and every timed
+checksum. Parsing, validation, per-equation table construction, and output
+serialization are timed; immutable context setup is reported separately.
+Baseline source is commit `117b88d756670ee3f312e8efc9cb9f5ad8581ba9`.
+
+| Implementation | Median µs/equation | Equations/s | Sample min–max µs |
+|---|---:|---:|---:|
+| Previous 9×58 | 754.10 | 1,326 | 734.18–927.22 |
+| Retained 9×58 | 478.05 | 2,092 | 452.79–551.18 |
+| OpenSSL 4.1.0 | 537.14 | 1,862 | 513.40–553.88 |
+| Previous 18×29 | 1,578.91 | 633 | 1,514.01–1,998.93 |
+| Retained 18×29 | 1,523.04 | 657 | 1,471.60–2,240.81 |
+
+The retained 9×58 path delivered **57.7% more equations/s than the baseline**
+and **12.4% more than OpenSSL** in this run. A preceding seven-sample,
+32-pair comparison also favored the retained implementation. These are
+single-host workload measurements, not a portable speed guarantee or a claim
+of equivalent side-channel behavior. Public equation arithmetic remains
+variable-time. Outliers are retained, not filtered; the 18×29 measurements
+are on x86-64, not native 32-bit execution.
+
+Independent experiments separated field scheduling, the difference multiplier,
+and point/table changes before combining them. The column-wise direct
+multiplier improved the baseline, but the 45-product multiplier was faster
+when paired with the scheduled square. Baseline `-march=native` and Clang
+builds were slower here; neither became a default. Early-terminating carry
+propagation had only a small, overlapping-sample gain and was not retained.
+G10 gave a modest baseline gain at 16 times the generator-table entries; G6
+remains the conservative default. A one-inversion affine variable table was
+rejected by its arithmetic cost model, not by a benchmark.
+
+[Raw measurements and verification record](../bench/autoresearch-results.json)
+include the controls, isolated and combined experiments, final samples,
+granular measurements, source fingerprints, compiler/host metadata, and
+primary research links. Temporary experimental worktrees are not required
+to use the retained implementation.
+
+Reproduce the current comparison:
+
+```sh
+make -j4 all
+make -j4 BACKEND=29 all
+cc -O3 -std=c11 -Wall -Wextra bench/openssl_equation.c \
+  $(pkg-config --libs libcrypto) -o build/openssl-equation
+taskset -c 0 python3 bench/compare.py \
+  --c-bin build/58-g6-p5/bench \
+  --c-bin build/29-g6-p5/bench \
+  --c-bin build/openssl-equation \
+  --cases 64 --iterations 3000 --samples 9 \
+  --output build/comparison.json
+```
+
+Choose an allowed CPU if CPU 0 is unavailable. To include the old baseline,
+build commit `117b88d` in a separate checkout and pass its benchmark as another
+`--c-bin`; never reuse objects across source revisions or compiler settings.
+
+Verification of the retained source passed both full backend suites, the
+forced no-128-bit scalar suite, all 34 API window configurations (widths 2–16
+plus both asymmetric extremes), invalid-width compilation checks, both
+MemorySanitizer secret-flow probes, and a 1,000-run ASan/UBSan differential
+campaign seeded with 304 structured inputs. A temporary UBSan smoke compared
+10,000 raw coefficient cases per backend against schoolbook multiplication
+and squaring identities. The granular benchmark checks rescaled
+equal/opposite points, signed digits, infinity, aliases, and cached powers
+before timing. Clang also produced an i386 object with the 29-bit backend
+and a stub for the absent libc `gnu/stubs-32.h`; native 32-bit linking and
+execution remain unverified. These checks are not a security audit.
+
