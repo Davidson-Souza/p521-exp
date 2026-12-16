@@ -1,4 +1,4 @@
-/* OpenSSL is an independent test oracle only; signing never enters libp521. */
+/* Independent OpenSSL oracle for low-level public verification. */
 #include "p521.h"
 #include <openssl/bn.h>
 #include <openssl/ec.h>

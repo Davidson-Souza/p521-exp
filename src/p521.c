@@ -196,9 +196,7 @@ int p521_ecdsa_verify(const p521_context *ctx, p521_scratch *scratch,
 }
 
 const char *p521_backend_name(void) {
-#if defined(P521_USE_AVX2)
-    return "18x29-avx2";
-#elif defined(P521_FIELD_29)
+#if defined(P521_FIELD_29)
     return "18x29-serial";
 #else
     return "9x58-serial";
@@ -207,3 +205,13 @@ const char *p521_backend_name(void) {
 
 unsigned int p521_window_g(void) { return P521_WINDOW_G; }
 unsigned int p521_window_p(void) { return P521_WINDOW_P; }
+
+/* Scheme modules share the field/group types without exposing their layout.
+ * Only the secret module may process private scalars in curve arithmetic. */
+#include "util_impl.h"
+#include "hash_impl.h"
+#include "secret_impl.h"
+#include "protocol_impl.h"
+#include "signature_impl.h"
+#include "bip32_impl.h"
+#include "elligatorsquared_impl.h"

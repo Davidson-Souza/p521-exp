@@ -581,22 +581,23 @@ If your intended application is a hardware wallet that primarily signs and deriv
 
 ## 10. Implemented verification library
 
-The C implementation in `src/` exposes `include/p521.h`. It implements
-P-521 ECDSA verification and the public-data equation `a*G + b*P`.
-It is experimental, unaudited, and **variable-time**: do not pass private
-keys or secret nonces to these APIs. There is no production signing API.
-The OpenSSL-based signer in `tests/test_api.c` is test-only.
+The C implementation in `src/` exposes `include/p521.h`. Its low-level
+verification layer implements P-521 ECDSA verification and the public-data
+equation `a*G + b*P`. These APIs remain experimental, unaudited, and
+**variable-time**: never pass private scalars or secret nonces to
+`p521_ecmult`. High-level schemes and their separate secret arithmetic
+path are described in section 12. The OpenSSL signer in
+`tests/test_api.c` remains an independent test oracle.
 
 ### Arithmetic and coding conventions
 
 - `BACKEND=58` (default): nine radix-\(2^{58}\) limbs with a 57-bit top
   limb, unsigned 128-bit accumulators, serial weighted convolution.
 - `BACKEND=29`: eighteen radix-\(2^{29}\) limbs with a 28-bit top limb,
-  unsigned 64-bit accumulators; a scalar-C control for the SIMD comparison.
-- `BACKEND=avx2`: the same eighteen-limb representation, using actual
-  four-lane AVX2 widening multiplication and vector accumulation. Requires
-  an AVX2-capable x86 CPU; there is no runtime ISA dispatch.
-- All three keep canonical field elements after each operation. Reduction
+  unsigned 64-bit accumulators, and serial weighted convolution. This
+  representation is intended for 32-bit targets; scalar arithmetic uses
+  a portable fallback where 128-bit integers are unavailable.
+- Both backends keep canonical field elements after each operation. Reduction
   folds at bit 521. Squaring exploits symmetry; the serial nine-limb
   square uses 45 coefficient products versus multiplication's 81.
   Granger–Scott multiplication is not implemented.
@@ -613,8 +614,8 @@ The OpenSSL-based signer in `tests/test_api.c` is test-only.
 - The layout follows libsecp256k1 conventions: prefixed symbols,
   internal static functions and `_impl.h` files, declarations before
   statements, explicit context/scratch allocation, no allocation inside
-  verification. The compiler baseline is C99 with GCC/Clang 128-bit and
-  optional AVX2 extensions, not strict C89.
+  verification. The compiler baseline is C99; the 9×58 backend requires
+  GCC/Clang-style 128-bit integer support.
 
 ### Compile-time windows and memory
 
@@ -653,10 +654,10 @@ No global mutable initialization is used.
   noncanonical field coordinates are rejected as inputs.
 - Equation output: 133-byte uncompressed SEC1, or 133 zero bytes for
   infinity. The latter is an API sentinel, not ordinary SEC1 encoding.
-- ECDSA signatures: raw 132-byte `r || s`, with `1 <= r,s < n`.
-  Both high and low `s` are accepted. Hashes are supplied by the caller
-  and truncated to their leftmost 521 bits; no DER parsing or hashing
-  is performed.
+- Low-level ECDSA verification: raw 132-byte `r || s`, with
+  `1 <= r,s < n`. `p521_ecdsa_verify` accepts both high and low `s`.
+  Hashes are supplied by the caller and truncated to their leftmost
+  521 bits; this entry point performs no DER parsing or hashing.
 
 ### Build and check
 
@@ -666,22 +667,27 @@ require OpenSSL development headers, `libcrypto`, and `pkg-config`.
 ```sh
 make -j4 all check
 make -j4 BACKEND=29 all check
-make -j4 BACKEND=avx2 all check
+make check-portable  # force no-128-bit scalar arithmetic on a 64-bit host
 make -j4 BACKEND=58 WINDOW_G=16 WINDOW_P=5 all check
 
-# All widths 2..16, all three backends, and asymmetric boundary windows.
+# All widths 2..16, both backends, and asymmetric boundary windows.
 python3 tests/check_windows.py
 
 # Hot equation, ECDSA, multiplication and squaring measurements.
 build/58-g6-p5/bench --iterations 1000
 build/29-g6-p5/bench --iterations 1000
-build/avx2-g6-p5/bench --iterations 1000
 ```
 
 Build directories include the backend and both window sizes. When changing
 compiler flags, choose a fresh `BUILD=...` directory to avoid reusing old
 objects. `P521_TEST_ITERS=4` reduces randomized API-test rounds for large
 window matrices while retaining mandatory edge cases.
+Select `BACKEND=29` explicitly for 32-bit targets; the default 9×58 backend
+requires 128-bit integers. The complete 18×29 suite also passed on x86-64
+with the portable scalar fallback forced. The library compiled to an i386
+object with Clang and a stubbed missing libc header, but native 32-bit linking
+and execution were not checked: this host lacks 32-bit libc and OpenSSL.
+
 
 The tests independently check field/scalar arithmetic against OpenSSL,
 exercise aliases and limb boundaries, reconstruct signed-window scalars
@@ -690,12 +696,12 @@ Signature tests cover hash truncation, mutated messages/keys/signatures,
 zero and out-of-range scalars, high `s`, infinity, and the rare valid
 `x(R)=r+n` case. Successful tests are not a cryptographic security audit.
 
-Executed checks: all three default-backend suites; all 51 window/backend
+Historical checks before removal of the AVX2 backend: all three default-backend suites; all 51 window/backend
 combinations from `check_windows.py`; invalid widths 1 and 17 for both
 knobs; and AddressSanitizer/UndefinedBehaviorSanitizer suites plus
 benchmark smoke runs for 9×58 and AVX2. The sanitizer executables needed
 non-PIE linking on the test host to avoid an ASan shadow-address conflict.
-For example, repeat with `BACKEND=avx2` and a separate build directory:
+For example, use `BACKEND=58` and a separate build directory:
 
 ```sh
 make -j4 BACKEND=58 BUILD=build/sanitize-nopie-58 \
@@ -717,7 +723,6 @@ checkout, it fetches the pinned repository.
 python3 bench/compare.py \
   --c-bin build/58-g6-p5/bench \
   --c-bin build/29-g6-p5/bench \
-  --c-bin build/avx2-g6-p5/bench \
   --reference /tmp/libp521-reference \
   --cases 32 --iterations 1000 --samples 5 \
   --output build/comparison.json
@@ -740,6 +745,9 @@ implemented here; standalone C ECDSA timings have no upstream protocol
 baseline.
 
 ### Initial measurements (before carry and SIMD scheduling changes)
+
+These historical results include the AVX2 backend, which has been removed;
+they do not describe current benchmark binaries.
 
 Host: AMD Ryzen 5 2500U exposed through KVM, x86-64 Linux; GCC 16.2.1
 with `-O3` (AVX2 adds `-mavx2`), Go 1.27.4. C windows: G=6, P=5.
@@ -805,7 +813,7 @@ This library retains Mersenne field arithmetic and its existing separate
 product/REDC scalar implementation. No Montgomery field replacement or
 twisted-Edwards coordinate change follows from that paper.
 
-### Implemented carry and SIMD changes
+### Historical carry and SIMD changes
 
 The initial `perf` run sampled the existing benchmark's combined equation,
 ECDSA, field-multiply and field-square workload. Of sampled cycles,
@@ -830,7 +838,7 @@ canonical, alias-safe field operations. Direct OpenSSL tests additionally
 exercise the reducer's entire documented coefficient bound, including
 maximal coefficients, zero, `p`, and random carry patterns.
 
-The AVX2 convolution now keeps four four-lane accumulators plus a
+The former AVX2 convolution kept four four-lane accumulators plus a
 two-lane tail in registers throughout the accumulation loop. A local
 weighted limb layout handles wraparound without repeated accumulator
 loads/stores. Squaring retains 171 coefficient products, rather than
@@ -861,11 +869,9 @@ Checksums must agree across samples and same-backend comparison variants.
 ```sh
 make -j4 BACKEND=58 all
 make -j4 BACKEND=29 all
-make -j4 BACKEND=avx2 all
 python3 bench/granular.py \
   --binary scalar58=build/58-g6-p5/granular \
   --binary scalar29=build/29-g6-p5/granular \
-  --binary avx2=build/avx2-g6-p5/granular \
   --samples 5 --iterations 300 --cpu auto \
   --output build/granular.json
 ```
@@ -878,7 +884,7 @@ records binary hashes, raw samples, ranges, medians, and rotated sample
 order. Different register layouts and inlining can affect microbenchmarks;
 the separate-library equation benchmark remains the end-to-end check.
 
-### Measured optimization results
+### Historical measured optimization results
 
 The before/after runs use the same Ryzen/KVM host and compiler flags as
 above, G=6/P=5, now pinned to CPU 0. Five rotated rounds use a base count
@@ -913,7 +919,7 @@ separately measured copy baseline was approximately 3 ns.
 
 The accumulator rewrite alone reduces AVX2 field multiplication's median
 by about 42% and squaring by about 21%, relative to the carry-only build.
-AVX2 now has the lowest multiplication median, although its sample range
+AVX2 then had the lowest multiplication median, although its sample range
 overlaps 9×58's. It still loses on squaring and small field operations.
 That matters to doubling (3M+5S) and inversion (520 squares): the 9×58
 backend remains the default.
@@ -946,5 +952,351 @@ between ECDSA and the upstream Schnorr protocol.
 After these changes, all three full default-backend suites and all 51
 window/backend configurations passed again. The new reducer-bound tests,
 9×58/AVX2 ASan+UBSan suites, and granular benchmark validation/smoke paths
-also passed. This does not change the library's experimental,
-public-input-only, variable-time security contract.
+also passed. These measurements describe the public-input-only,
+variable-time verification layer; section 12 adds a separate private path.
+
+## 12. High-level schemes and secret arithmetic
+
+The arithmetic/benchmark checkpoint is commit `5f9e124`. The scheme layer
+adds the following APIs without introducing an external library
+dependency or allocation inside an operation:
+
+| Scheme | Entry points | Wire representation |
+|---|---|---|
+| Keys | `p521_seckey_verify`, `p521_pubkey_create`, `p521_pubkey_from_sec1`, `p521_pubkey_to_sec1` | 66-byte scalar; 66-byte packed point; SEC1 conversion |
+| Framed SHAKE | `p521_hash_expand` | Caller-selected output length |
+| Schnorr | `p521_schnorr_sign`, `p521_schnorr_verify` | Packed R followed by scalar s, 132 bytes |
+| ECDSA | `p521_ecdsa_sign`, `p521_ecdsa_verify`, `p521_ecdsa_sign_message`, `p521_ecdsa_verify_message` | Raw r followed by s, 132 bytes |
+| P521-HD | `p521_bip32_*` | Distinct private/public node types; 146-byte binary envelopes |
+| ECDH | `p521_ecdh` | 64-byte derived key |
+| ElligatorSquared | `p521_elligatorsquared_encode`, `_decode`, `_create`, `_ecdh` | 132-byte representative; 64-byte derived ECDH key |
+
+### Compatibility and framing
+
+Schnorr, packed points, SHAKE framing, and hierarchical derivation follow
+the pinned upstream
+[`libp521/v4` profile](https://github.com/Roasbeef/libp521/blob/848ce8e45789d1e3e310203b5d0944752354abce/docs/wiki/specs/packed.md).
+This is **P521-HD**, not Bitcoin BIP32's secp256k1/HMAC-SHA512/Base58
+format. No profile autodetection or fallback to earlier drafts occurs.
+ECDSA, ECDH, and ElligatorSquared use the same framing with the local
+extension tags specified below; upstream does not define those schemes.
+
+For a byte string x, let `F(x) = U64BE(len(x)) || x`. Define:
+
+```text
+D(L, tag, inputs...) =
+  SHAKE256(F("libp521/v4") || F("SHAKE256") || F(tag) || U64BE(L)
+           || F(input1) || ... || F(inputN), L bytes)
+H(tag, inputs...) = integer_big_endian(D(66, tag, inputs...)) mod n
+```
+
+The 66-byte scalar draw contributes **all 528 bits**. Canonical imported
+scalars are not reduced: values at least n are rejected. Output length
+is bound into the transcript, so a shorter expansion is not a prefix of
+a longer one. Empty fields remain separately framed. The C tag argument
+is a NUL-terminated string; its terminator is not hashed. Hash expansion
+absorbs all input before writing output, so input-byte/output aliasing is
+supported for that function.
+
+`C(P)` is the v4 packed point: the 66-byte big-endian x coordinate with
+y parity in bit 7 of its first byte. Bits 1 through 6 must be zero.
+Canonical x must be below p, and the point must be finite and on-curve.
+**All-zero packed bytes are a valid finite point.** Check return codes;
+zero-filled failure outputs are not invalid-point sentinels.
+
+### Signatures
+
+Schnorr retains the actual signs of the secret and nonce:
+
+```text
+P = dG
+w = S(d) XOR D(66, "schnorr/aux", aux32)
+k = H("schnorr/nonce", w, C(P), message)
+R = kG
+e = H("schnorr/challenge", C(R), C(P), message)
+s = k + e*d mod n
+signature = C(R) || S(s)
+```
+
+Zero d or k is an error; s=0 is allowed. Verification checks the
+canonical encoding of `sG-eP` against the supplied R. Signing checks
+the finished public signature before returning it. A NULL auxiliary
+pointer means 32 zero bytes; otherwise supply exactly 32 bytes.
+
+ECDSA uses the same masking construction with `ecdsa/aux` and
+`ecdsa/nonce`. Its nonce inputs are the masked secret, packed public
+key, and **original supplied hash bytes**, including bytes discarded by
+SEC1's leftmost-521-bit message conversion. Zero nonce/r/s is an error,
+not an implicit retry. Signing normalizes s to the low half of n using
+masked selection and self-verifies; the existing verifier accepts both
+low and high s. The message wrappers first compute
+`D(66, "ecdsa/message", message)`. This nonce construction is not RFC6979.
+Raw signatures remain ordinary P-521 ECDSA for the supplied digest;
+no DER codec is provided.
+
+Signature failures clear the 132-byte output. Secret temporaries are
+explicitly wiped; callers remain responsible for their input buffers.
+
+### Hierarchical derivation
+
+Master generation accepts 32 through 64 seed bytes and splits
+`D(130, "hd/master", seed)` into a 66-byte scalar draw and 64-byte chain
+code. Reject a zero secret. Normal children split
+`D(130, "hd/normal", chain, C(parent), U32BE(index))`; hardened children
+use `"hd/hardened"` and `S(parent_secret)` instead of the public point.
+Private derivation adds the tweak modulo n; public derivation adds
+`tweak*G`. A zero tweak is valid, but a zero/infinity child fails at the
+requested index. There is no automatic index increment.
+
+Neutering preserves the chain and metadata. The parent fingerprint is
+the first four bytes of `D(32, "hd/id", C(parent))`. Public derivation
+rejects hardened indexes, and all derivation rejects depth overflow.
+Derivation supports output equal to parent and leaves it unchanged on
+failure.
+
+The binary envelope is:
+
+```text
+offset 0:   "P521"                  (4 bytes)
+offset 4:   version=04, profile=01, kind=00(private)/01(public), depth
+offset 8:   parent fingerprint     (4 bytes)
+offset 12:  child index, big-endian (4 bytes)
+offset 16:  chain code             (64 bytes)
+offset 80:  S(secret) or C(public)  (66 bytes)
+```
+
+Root depth requires zero fingerprint and index. Typed import/export
+validates metadata and canonical key material. A neutered hardened node
+may retain its hardened child index. Envelopes are neither encrypted nor
+checksummed; a private envelope contains the private key in plaintext.
+
+### ECDH and ElligatorSquared
+
+`p521_ecdh` validates the peer's packed point, computes the shared point
+on the secret path, and returns `D(64, "ecdh/shared", C(shared))`.
+It does not expose raw coordinates and clears its output on failure.
+ECDH itself does not authenticate the peer.
+
+ElligatorSquared implements the
+[generic sum-of-two-maps construction](https://wuille.net/posts/elligator-square-for-bn/)
+using P-521's
+[RFC 9380 SSWU map with Z=-4](https://www.rfc-editor.org/rfc/rfc9380#section-8.4).
+It does **not** use the A=0 map from that construction's secp256k1 example,
+and is not wire-compatible with ElligatorSwift.
+
+For `c=B/3` and `t=-4*u²`, the ordinary inverse candidates solve:
+
+```text
+(x-c)*t² + (x-c)*t - c = 0
+c*t² + (c-x)*t + (c-x) = 0
+```
+
+Recover square roots of `u²=t/(-4)` with the required y parity, then
+check the forward map. Explicitly include u=0,+1/2,-1/2 for the
+zero-denominator cases and remove duplicate preimages. Four ordinary
+roots plus three exceptional inputs give a conservative seven-candidate
+bound. The encoder selects uniformly from **eight slots**, rejecting
+empty slots rather than choosing uniformly among only valid candidates.
+The latter would bias the encoding.
+
+For attempts 0 through 4095, the sampler computes:
+
+```text
+D(69, "elligatorsquared/encode", rand32, C(target), U64BE(attempt))
+```
+
+The first 66 bytes, with seven high bits cleared, supply u; reject p.
+Byte 66 selects the inverse slot modulo 8. Bytes 67 and 68 supply
+independent seven-bit padding for the two serialized field elements.
+The caller must supply fresh CSPRNG entropy in rand32. Exhausting the
+attempt bound returns failure and a cleared output.
+
+Decoding masks the padding, maps the exceptional field encoding p to
+zero, and returns `f(u)+f(v)`. If the sum is infinity it returns `f(u)`.
+The encoder handles the corresponding `target-f(u)=infinity` case too.
+Thus every 132-byte string decodes to a finite point. The rare field
+alias and infinity remapping are negligible-distribution adjustments,
+not a claim of exact uniformity over every possible byte string.
+The random-looking encoding property assumes appropriately random curve
+keys; fresh encoding randomness does not make a fixed public key an
+independent uniformly random group element.
+
+The Elligator ECDH API checks that the caller's representative decodes
+to its own secret's public key, then returns:
+
+```text
+D(64, "elligatorsquared/ecdh",
+  lexicographically_first_representative,
+  lexicographically_second_representative,
+  C(shared))
+```
+
+Both complete representatives, including padding, are bound. Both peers
+obtain the same key; changing a representation changes the transcript.
+This is a key-encoding/KDF primitive, not an authenticated transport.
+
+### Secret-path boundary and verification evidence
+
+`src/secret_impl.h` uses fixed-loop canonical reductions and Montgomery
+products, fixed-exponent inversion, and a 521-round ladder. Every round
+performs two masked swaps, one doubling, and one full Jacobian addition.
+Infinity/equal/inverse cases use masked selection; the addition reuses
+the round's doubling. There are no secret-indexed precomputation lookups.
+Affine conversion executes its entire inversion even for infinity.
+The field backends share raw convolution kernels, but only the public
+verifier uses short carry loops and variable-time exceptional branches.
+
+Private entry points validate secrets before use. Finished public keys
+and signatures may enter variable-time parsing/self-verification.
+Intermediate secret workspaces use volatile clearing; this does not
+guarantee erasure of compiler-generated register or spill copies.
+**Experimental and unaudited:** fixed-schedule source and passing probes
+are not a compiler/hardware constant-time proof, physical side-channel
+protection, or fault resistance.
+
+Historical checks executed after integration, before removal of AVX2:
+
+- Full suites on 9×58, 18×29 scalar, and AVX2; all three also passed
+  ASan/UBSan builds. The new tests cover NIST SHAKE vectors, independent
+  OpenSSL arithmetic/digest/ECDSA/ECDH checks, exact upstream Schnorr/HD
+  vectors, and RFC SSWU vectors with inverse/encoding exceptional cases.
+- Signature and HD suites at asymmetric G/P windows (2,16) and (16,2).
+- Clang MemorySanitizer poisoned-secret branch/address probes on all
+  three backends for scalars 0,1,2,n-1, arithmetic/inversion, ladder and
+  affine conversion, plus full-width scalar decoding. Parameter/return
+  checking was disabled to allow intentional taint across helper
+  boundaries; expected public outputs/status were explicitly declassified.
+  These probes do not establish constant-time behavior of every compiler
+  or every high-level protocol path.
+- Live comparison against the pinned Go library: **40 cases per backend**
+  matched master, normal/hardened/descendant keys, chains, packed public
+  points, and Schnorr signatures byte-for-byte. The same application
+  smoke exercised ECDSA signing/verification, ordinary ECDH, and complete
+  Elligator key exchanges. All three produced the same scenario digest:
+  `fbe315ac11f1c5a0167757751fb5332db22982030f5762d967b9b5e253019fb6`.
+
+`make check` includes the six new suites: `test_hash`, `test_secret`,
+`test_protocol`, `test_signatures`, `test_bip32`, and
+`test_elligatorsquared`. The library still needs no OpenSSL linkage;
+OpenSSL remains a test oracle only.
+
+The optional `test_secret_flow` regression additionally poisons SHAKE
+input bytes. It is separate from ordinary `make check`, requires Clang
+with a working MemorySanitizer runtime, and is reproducible with:
+
+```sh
+make BACKEND=58 check-secret-flow
+make BACKEND=29 check-secret-flow
+```
+
+Both current targets run the probe. `MSAN_CC` selects the instrumenting compiler;
+this is a branch/address-flow check, not a statistical timing benchmark.
+
+## 13. Differential fuzzing
+
+The optional differential target compiles the 9×58 and 18×29 serial
+implementations into one instrumented process. OpenSSL independently
+checks arithmetic, point encodings, equations, ECDSA, ECDH and SHAKE; the
+custom Schnorr, HD and Elligator paths use cross-backend checks and composed
+OpenSSL primitives. The optional Go oracle additionally checks Schnorr and HD.
+OpenSSL is a test dependency, not a library dependency.
+
+Build and replay the deterministic structured corpus:
+
+```sh
+make fuzz
+make fuzz-corpus
+build/fuzz-g6-p5/differential \
+  build/fuzz-g6-p5/corpus -seed=521 -timeout=20
+```
+
+`FUZZ_BUILD` defaults to `build/fuzz-g$(WINDOW_G)-p$(WINDOW_P)`.
+`tests/fuzz/corpus.py` emits malformed
+and canonical encodings, boundary scalars, empty and multi-rate hashes,
+mutated signatures, HD transitions, and Elligator exchange cases. A corpus
+directory may also be replaced with individual files for standalone replay.
+
+The Go comparison process is optional and is never started implicitly. Build
+it from the pinned checkout, then set the executable path for the same replay:
+
+```sh
+make fuzz-go FUZZ_REFERENCE=/tmp/libp521-reference
+P521_FUZZ_GO=$PWD/build/fuzz-g6-p5/go-oracle \
+  build/fuzz-g6-p5/differential build/fuzz-g6-p5/corpus
+```
+
+The Go process is persistent for one harness lifetime. Its framed IPC has
+bounded fields and deadlines; configured startup, protocol, and child failures
+are fatal rather than silently disabling the oracle. With `P521_FUZZ_GO`
+unset, the C/OpenSSL differential target remains usable without the Go tree.
+
+## 14. Historical throughput comparison
+
+These measurements predate removal of the AVX2 backend. Its results are
+retained for historical comparison and cannot be reproduced with current code.
+
+Measured on an AMD Ryzen 5 2500U under KVM, Linux x86-64, pinned to CPU 0.
+The C library was compiled with GCC 16.2.1 `-O3`, windows G=6/P=5;
+OpenSSL was 4.1.0 and Go was 1.27.4. The Go upstream is pinned to
+`848ce8e45789d1e3e310203b5d0944752354abce`. Numbers are single-threaded
+operations per second, calculated from the median elapsed time of five
+rotated samples. They are specific to this host and workload.
+
+| Implementation | Public equation | Schnorr sign | Schnorr verify |
+|---|---:|---:|---:|
+| C 9×58 serial | 1,025 | 147 | 1,006 |
+| C 18×29 serial | 599 | 97 | 598 |
+| C 18×29 AVX2 | 930 | 119 | 880 |
+| Go libp521 | 654 | 447 | 624 |
+| OpenSSL | 1,865 | — | — |
+
+The equation is `aG+bP` with canonical 66-byte scalars, a validated
+uncompressed SEC1 input point and uncompressed output; infinity is encoded
+as 133 zero bytes. The timed loops include point/scalar decoding, validation,
+and output serialization but exclude context initialization. Each sample
+ran 1,000 equations over the same 32 deterministic full-width random
+vectors. All implementations first matched an independent Python oracle
+on 53 edge and random vectors, and all timed checksums matched. OpenSSL uses
+`EC_POINT_mul`; Go composes separate fixed- and variable-base multiplies;
+the C backend uses joint wNAF. Thus this is an API/workload comparison,
+not an isolated field-multiplication comparison.
+
+The Schnorr columns use the identical libp521/v4 SHAKE profile and
+16 synthetic keys (small scalars 1–16), messages of 32–47 bytes and
+deterministic auxiliary data; each sample ran 100 operations. Signing
+includes transcript hashing and self-verification; verification includes
+parsing and hashing. Go's internal profile API excludes public-wrapper
+overhead. Timed checksums matched across implementations. The small-key
+fixture can influence data-dependent implementations; it is not a
+representative random-key signing benchmark or a constant-time comparison.
+OpenSSL does not implement this Schnorr profile, so no ECDSA number is
+substituted. Secret-path security properties and table strategies also
+differ; throughput alone does not establish equivalent side-channel safety.
+
+On this workload OpenSSL's equation throughput was 1.82× the C 9×58
+backend's; C 9×58 was 1.57× the Go separate-multiply equation and 1.61×
+its Schnorr verification throughput. AVX2 improved the 18×29 equation
+throughput by 1.55× but remained 9% below 9×58. The C 9×58 Schnorr signer
+was 3.03× slower than Go on the stated synthetic signing fixture.
+
+Raw samples and metadata are in
+[`bench/throughput-equation-results.json`](bench/throughput-equation-results.json)
+and [`bench/throughput-schnorr-results.json`](bench/throughput-schnorr-results.json).
+To run a current comparison of the remaining implementations, first run
+`make BACKEND=58 all` and `make BACKEND=29 all`:
+
+```sh
+cc -O3 -std=c11 -Wall -Wextra bench/openssl_equation.c -lcrypto -o build/openssl-equation
+taskset -c 0 python3 bench/compare.py \
+  --c-bin build/58-g6-p5/bench --c-bin build/29-g6-p5/bench \
+  --c-bin build/openssl-equation \
+  --reference /tmp/libp521-reference --cases 32 --iterations 1000 \
+  --samples 5 --output build/throughput-equation.json
+taskset -c 0 python3 bench/schnorr_compare.py \
+  --reference /tmp/libp521-reference --iterations 100 --samples 5 \
+  --output build/throughput-schnorr.json
+```
+
+Select an allowed CPU when CPU 0 is unavailable. The benchmark scripts build
+the pinned Go code in a temporary checkout and do not modify the supplied
+reference tree. These measurements are not a security audit.

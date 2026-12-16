@@ -3,10 +3,6 @@
 
 #include <stdint.h>
 
-#if defined(P521_USE_AVX2) && !defined(P521_FIELD_29)
-#error "P521_USE_AVX2 requires P521_FIELD_29"
-#endif
-
 /* Internal field values are canonical in [0, 2^521-2]. Only the field
  * implementation writes limbs: the last limb has one fewer bit. */
 #ifdef P521_FIELD_29
@@ -17,6 +13,9 @@
 typedef uint32_t p521_fe_limb;
 typedef uint64_t p521_fe_wide;
 #else
+#if !defined(__SIZEOF_INT128__)
+#error "The 9x58 field backend requires 128-bit integers; select BACKEND=29"
+#endif
 #define P521_FE_LIMBS 9
 #define P521_FE_BITS 58
 #define P521_FE_MASK UINT64_C(0x03ffffffffffffff)

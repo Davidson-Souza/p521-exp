@@ -3,8 +3,8 @@
 
 /* Both serial radices use the same weighted convolution. 9x58 uses
  * uint128 products/accumulators; 18x29 uses uint64 throughout. */
-static void p521_fe_mul(p521_fe *r, const p521_fe *a, const p521_fe *b) {
-    p521_fe_wide c[P521_FE_LIMBS];
+static inline void p521_fe_mul_raw(p521_fe_product *product, const p521_fe *a, const p521_fe *b) {
+    p521_fe_wide *c = product->c;
     unsigned int i, j, k;
     for (k = 0; k < P521_FE_LIMBS; ++k) {
         c[k] = 0;
@@ -17,11 +17,10 @@ static void p521_fe_mul(p521_fe *r, const p521_fe *a, const p521_fe *b) {
             c[i + j - P521_FE_LIMBS] += ((p521_fe_wide)a->n[i] * b->n[j]) << 1;
         }
     }
-    p521_fe_reduce(r, c);
 }
 
-static void p521_fe_sqr(p521_fe *r, const p521_fe *a) {
-    p521_fe_wide c[P521_FE_LIMBS];
+static inline void p521_fe_sqr_raw(p521_fe_product *product, const p521_fe *a) {
+    p521_fe_wide *c = product->c;
     p521_fe_wide v;
     unsigned int i, j, k;
     for (k = 0; k < P521_FE_LIMBS; ++k) {
@@ -44,7 +43,6 @@ static void p521_fe_sqr(p521_fe *r, const p521_fe *a) {
             c[i + j - P521_FE_LIMBS] += ((p521_fe_wide)a->n[i] * a->n[j]) << 2;
         }
     }
-    p521_fe_reduce(r, c);
 }
 
 #endif

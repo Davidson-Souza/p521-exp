@@ -1,0 +1,149 @@
+{
+  "cc_version": "cc (GCC) 16.2.1 20260810",
+  "checksums": {
+    "schnorr_sign": 4035812297,
+    "schnorr_verify": 310737700
+  },
+  "commit": "848ce8e45789d1e3e310203b5d0944752354abce",
+  "go_version": "go version go1.27.4-X:nodwarf5 linux/amd64",
+  "iterations": 100,
+  "metadata": {
+    "C 29": {
+      "corpus": "secrets 1..16; aux[j]=j+i; message[j]=17*j+i, length 32+i; i=0..15",
+      "implementation": "c",
+      "protocol": "libp521/v4 Schnorr SHAKE256",
+      "timing_scope": "raw API; sign includes transcript hashing and self-verification; verify includes decoding, hashing and packed encoding; setup excluded",
+      "type": "metadata"
+    },
+    "C 58": {
+      "corpus": "secrets 1..16; aux[j]=j+i; message[j]=17*j+i, length 32+i; i=0..15",
+      "implementation": "c",
+      "protocol": "libp521/v4 Schnorr SHAKE256",
+      "timing_scope": "raw API; sign includes transcript hashing and self-verification; verify includes decoding, hashing and packed encoding; setup excluded",
+      "type": "metadata"
+    },
+    "C avx2": {
+      "corpus": "secrets 1..16; aux[j]=j+i; message[j]=17*j+i, length 32+i; i=0..15",
+      "implementation": "c",
+      "protocol": "libp521/v4 Schnorr SHAKE256",
+      "timing_scope": "raw API; sign includes transcript hashing and self-verification; verify includes decoding, hashing and packed encoding; setup excluded",
+      "type": "metadata"
+    },
+    "Go libp521": {
+      "corpus": "secrets 1..16; aux[j]=j+i; message[j]=17*j+i, length 32+i; i=0..15",
+      "implementation": "go",
+      "protocol": "libp521/v4 Schnorr SHAKE256",
+      "timing_scope": "internal curve.Profile raw API; sign includes transcript hashing and self-verification; verify includes decoding, hashing and packed encoding; setup excluded; Go public wrapper overhead excluded",
+      "type": "metadata",
+      "upstream_commit": "848ce8e45789d1e3e310203b5d0944752354abce"
+    }
+  },
+  "platform": "Linux-7.2.15-hardened1-1-hardened-x86_64-with-glibc2.44",
+  "samples": 5,
+  "summary": {
+    "C 29": {
+      "schnorr_sign": {
+        "max_ns": 10534798.61,
+        "median_ns": 10280700.14,
+        "min_ns": 9937544.24,
+        "samples_ns": [
+          10280700.14,
+          10534798.61,
+          10490345.12,
+          10143888.91,
+          9937544.24
+        ]
+      },
+      "schnorr_verify": {
+        "max_ns": 1753644.2,
+        "median_ns": 1670972.63,
+        "min_ns": 1641748.42,
+        "samples_ns": [
+          1701049.12,
+          1753644.2,
+          1670972.63,
+          1659817.52,
+          1641748.42
+        ]
+      }
+    },
+    "C 58": {
+      "schnorr_sign": {
+        "max_ns": 6842498.83,
+        "median_ns": 6790742.65,
+        "min_ns": 6671510.56,
+        "samples_ns": [
+          6842498.83,
+          6814465.54,
+          6671510.56,
+          6790742.65,
+          6730504.26
+        ]
+      },
+      "schnorr_verify": {
+        "max_ns": 1014206.0,
+        "median_ns": 994334.09,
+        "min_ns": 971452.14,
+        "samples_ns": [
+          1014206.0,
+          999815.68,
+          990173.03,
+          994334.09,
+          971452.14
+        ]
+      }
+    },
+    "C avx2": {
+      "schnorr_sign": {
+        "max_ns": 8890273.08,
+        "median_ns": 8430914.98,
+        "min_ns": 8220101.97,
+        "samples_ns": [
+          8430914.98,
+          8890273.08,
+          8456593.1,
+          8316681.39,
+          8220101.97
+        ]
+      },
+      "schnorr_verify": {
+        "max_ns": 1351804.23,
+        "median_ns": 1136364.18,
+        "min_ns": 1109416.42,
+        "samples_ns": [
+          1129322.12,
+          1234876.93,
+          1109416.42,
+          1351804.23,
+          1136364.18
+        ]
+      }
+    },
+    "Go libp521": {
+      "schnorr_sign": {
+        "max_ns": 2392610.06,
+        "median_ns": 2237139.19,
+        "min_ns": 2148110.48,
+        "samples_ns": [
+          2310119.33,
+          2392610.06,
+          2237139.19,
+          2148110.48,
+          2169223.58
+        ]
+      },
+      "schnorr_verify": {
+        "max_ns": 1727776.29,
+        "median_ns": 1601912.8,
+        "min_ns": 1550655.48,
+        "samples_ns": [
+          1727776.29,
+          1670109.19,
+          1601912.8,
+          1550655.48,
+          1569525.78
+        ]
+      }
+    }
+  }
+}

@@ -173,11 +173,24 @@ static inline void p521_fe_negate(p521_fe *r, const p521_fe *a) {
     }
 }
 
-#ifdef P521_USE_AVX2
-#include "field_29_avx2_impl.h"
-#else
+/* Raw kernels share coefficient production between public and secret reducers. */
+typedef struct {
+    p521_fe_wide c[P521_FE_LIMBS];
+} p521_fe_product;
+
 #include "field_serial_impl.h"
-#endif
+
+static void p521_fe_mul(p521_fe *r, const p521_fe *a, const p521_fe *b) {
+    p521_fe_product product;
+    p521_fe_mul_raw(&product, a, b);
+    p521_fe_reduce(r, product.c);
+}
+
+static void p521_fe_sqr(p521_fe *r, const p521_fe *a) {
+    p521_fe_product product;
+    p521_fe_sqr_raw(&product, a);
+    p521_fe_reduce(r, product.c);
+}
 
 static void p521_fe_sqrn(p521_fe *r, const p521_fe *a, unsigned int count) {
     unsigned int i;

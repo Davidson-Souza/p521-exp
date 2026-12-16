@@ -38,17 +38,57 @@ static int p521_scalar_cmp(const p521_scalar *a, const p521_scalar *b) {
     return 0;
 }
 
+#if !defined(__SIZEOF_INT128__)
+/* Add two limbs and an input carry (0 or 1), returning the low limb and
+ * replacing the carry with the high bit. All arithmetic is unsigned. */
+static uint64_t p521_scalar_add_carry(uint64_t a, uint64_t b, uint64_t *carry) {
+    uint64_t sum = a + b;
+    uint64_t result = sum + *carry;
+    *carry = (uint64_t)((sum < a) | (result < sum));
+    return result;
+}
+
+/* Return the low limb of a*b + add + carry, writing its high limb to carry.
+ * The four products are 32x32 -> 64. Each partial sum fits in 64 bits;
+ * the complete expression is at most (2^64-1)^2 + 2*(2^64-1)
+ * = 2^128-1, so adding the two low-limb carries to hi cannot overflow. */
+static uint64_t p521_scalar_mul_add(uint64_t a, uint64_t b, uint64_t add,
+                                    uint64_t *carry) {
+    uint64_t a0 = (uint32_t)a, a1 = a >> 32;
+    uint64_t b0 = (uint32_t)b, b1 = b >> 32;
+    uint64_t p = a0 * b0;
+    uint64_t cross = a1 * b0 + (p >> 32);
+    uint64_t hi = cross >> 32;
+    uint64_t lo, c = 0;
+    cross = a0 * b1 + (uint32_t)cross;
+    hi += a1 * b1 + (cross >> 32);
+    lo = (cross << 32) | (uint32_t)p;
+    lo = p521_scalar_add_carry(lo, add, &c);
+    hi += c;
+    c = 0;
+    lo = p521_scalar_add_carry(lo, *carry, &c);
+    *carry = hi + c;
+    return lo;
+}
+#endif
+
 /* Unreduced addition/subtraction, also used on the nonnegative GCD operands.
  * All callers ensure addition fits in 576 bits and subtraction has a >= b. */
 static void p521_scalar_add_raw(p521_scalar *r, const p521_scalar *a, const p521_scalar *b) {
+#if defined(__SIZEOF_INT128__)
     unsigned __int128 t;
+#endif
     uint64_t carry;
     unsigned int i;
     carry = 0;
     for (i = 0; i < 9; ++i) {
+#if defined(__SIZEOF_INT128__)
         t = (unsigned __int128)a->d[i] + b->d[i] + carry;
         r->d[i] = (uint64_t)t;
         carry = (uint64_t)(t >> 64);
+#else
+        r->d[i] = p521_scalar_add_carry(a->d[i], b->d[i], &carry);
+#endif
     }
 }
 
@@ -164,7 +204,9 @@ static inline void p521_scalar_negate(p521_scalar *r, const p521_scalar *a) {
 static void p521_scalar_montgomery_mul(p521_scalar *r, const p521_scalar *a, const p521_scalar *b) {
     uint64_t t[19];
     uint64_t carry, m;
+#if defined(__SIZEOF_INT128__)
     unsigned __int128 z;
+#endif
     unsigned int i, j, k;
     for (i = 0; i < 19; ++i) {
         t[i] = 0;
@@ -172,9 +214,13 @@ static void p521_scalar_montgomery_mul(p521_scalar *r, const p521_scalar *a, con
     for (i = 0; i < 9; ++i) {
         carry = 0;
         for (j = 0; j < 9; ++j) {
+#if defined(__SIZEOF_INT128__)
             z = (unsigned __int128)a->d[j] * b->d[i] + t[i + j] + carry;
             t[i + j] = (uint64_t)z;
             carry = (uint64_t)(z >> 64);
+#else
+            t[i + j] = p521_scalar_mul_add(a->d[j], b->d[i], t[i + j], &carry);
+#endif
         }
         t[i + 9] = carry;
     }
@@ -183,15 +229,25 @@ static void p521_scalar_montgomery_mul(p521_scalar *r, const p521_scalar *a, con
         m = t[i] * UINT64_C(0x1d2f5ccd79a995c7);
         carry = 0;
         for (j = 0; j < 9; ++j) {
+#if defined(__SIZEOF_INT128__)
             z = (unsigned __int128)m * p521_scalar_order.d[j] + t[i + j] + carry;
             t[i + j] = (uint64_t)z;
             carry = (uint64_t)(z >> 64);
+#else
+            t[i + j] = p521_scalar_mul_add(m, p521_scalar_order.d[j], t[i + j], &carry);
+#endif
         }
         k = i + 9;
         while (carry != 0) {
+#if defined(__SIZEOF_INT128__)
             z = (unsigned __int128)t[k] + carry;
             t[k] = (uint64_t)z;
             carry = (uint64_t)(z >> 64);
+#else
+            uint64_t next = 0;
+            t[k] = p521_scalar_add_carry(t[k], carry, &next);
+            carry = next;
+#endif
             ++k;
         }
     }

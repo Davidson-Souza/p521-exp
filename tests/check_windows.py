@@ -16,8 +16,8 @@ def run(command, root, env):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--backends", nargs="+", choices=["58", "29", "avx2"],
-                        default=["58", "29", "avx2"])
+    parser.add_argument("--backends", nargs="+", choices=["58", "29"],
+                        default=["58", "29"])
     parser.add_argument("--windows", nargs="+", type=int, choices=range(2, 17),
                         default=list(range(2, 17)))
     args = parser.parse_args()

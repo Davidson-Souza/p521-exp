@@ -98,7 +98,7 @@ def run(command, *, data=None, cwd=None):
     return result.stdout
 
 
-def prepare_reference(directory, source):
+def checkout_reference(directory, source):
     checkout = directory / "upstream"
     # --no-hardlinks makes the temporary checkout independent of local object
     # storage. Neither adapters nor build artifacts touch the supplied clone.
@@ -111,6 +111,11 @@ def prepare_reference(directory, source):
     run(["git", "checkout", "--detach", PIN], cwd=checkout)
     if run(["git", "rev-parse", "HEAD"], cwd=checkout).strip() != PIN:
         raise RuntimeError("upstream pin mismatch")
+    return checkout
+
+
+def prepare_reference(directory, source):
+    checkout = checkout_reference(directory, source)
     here = Path(__file__).resolve().parent
     shutil.copyfile(here / "reference_bridge.go", checkout / "internal/curve/comparison_bridge.go")
     command = checkout / "cmd/p521comparison"

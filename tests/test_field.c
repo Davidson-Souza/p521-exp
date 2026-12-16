@@ -301,9 +301,7 @@ int main(void) {
     BN_free(test_sqrt_exp);
     BN_free(test_p);
     BN_CTX_free(test_ctx);
-#ifdef P521_USE_AVX2
-    puts("field 18x29 AVX2: ok");
-#elif defined(P521_FIELD_29)
+#if defined(P521_FIELD_29)
     puts("field 18x29 scalar: ok");
 #else
     puts("field 9x58 scalar: ok");
