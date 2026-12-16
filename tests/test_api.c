@@ -278,6 +278,15 @@ int main(void) {
     }
     CHECK(EC_POINT_invert(group, p, bn));
     equation(ctx, scratch, group, bn, edge[1], p, edge[1]);
+    /* Nontrivial odd multiples exercise equal/inverse projective additions,
+     * including negative wNAF digits, not just the affine P table entry. */
+    CHECK(BN_set_word(a, 3)); CHECK(BN_set_word(b, 3));
+    equation(ctx, scratch, group, bn, a, p, b); /* 3G + 3(-G) = infinity */
+    CHECK(EC_POINT_invert(group, p, bn));
+    equation(ctx, scratch, group, bn, a, p, b); /* 3G + 3G = 6G */
+    CHECK(BN_sub(b, n, b));
+    equation(ctx, scratch, group, bn, a, p, b); /* 3G - 3G = infinity */
+    CHECK(EC_POINT_invert(group, p, bn));
     for (bit = 0; bit <= 520; bit += bit_step) {
         BN_zero(a); CHECK(BN_set_bit(a, (int)bit));
         CHECK(BN_sub(b, n, a));

@@ -97,6 +97,58 @@ static void p521_gej_add_ge_var(p521_gej *r, const p521_gej *a, const p521_ge *b
     *r = q;
 }
 
+/* add-2007-bl, including the exceptional cases and either input at infinity. */
+static void p521_gej_add_var(p521_gej *r, const p521_gej *a, const p521_gej *b) {
+    p521_fe z1z1, z2z2, u1, u2, s1, s2, h, i, j, rr, v, t;
+    p521_gej q;
+    if (p521_fe_is_zero(&a->z)) {
+        *r = *b;
+        return;
+    }
+    if (p521_fe_is_zero(&b->z)) {
+        *r = *a;
+        return;
+    }
+    p521_fe_sqr(&z1z1, &a->z);
+    p521_fe_sqr(&z2z2, &b->z);
+    p521_fe_mul(&u1, &a->x, &z2z2);
+    p521_fe_mul(&u2, &b->x, &z1z1);
+    p521_fe_mul(&s1, &a->y, &b->z);
+    p521_fe_mul(&s1, &s1, &z2z2);
+    p521_fe_mul(&s2, &b->y, &a->z);
+    p521_fe_mul(&s2, &s2, &z1z1);
+    p521_fe_sub(&h, &u2, &u1);
+    p521_fe_sub(&rr, &s2, &s1);
+    if (p521_fe_is_zero(&h)) {
+        if (p521_fe_is_zero(&rr)) {
+            p521_gej_double_var(r, a);
+        } else {
+            p521_gej_clear(r);
+        }
+        return;
+    }
+    p521_fe_add(&i, &h, &h);
+    p521_fe_sqr(&i, &i);
+    p521_fe_mul(&j, &h, &i);
+    p521_fe_add(&rr, &rr, &rr);
+    p521_fe_mul(&v, &u1, &i);
+    p521_fe_sqr(&q.x, &rr);
+    p521_fe_sub(&q.x, &q.x, &j);
+    p521_fe_add(&t, &v, &v);
+    p521_fe_sub(&q.x, &q.x, &t);
+    p521_fe_sub(&t, &v, &q.x);
+    p521_fe_mul(&q.y, &rr, &t);
+    p521_fe_mul(&t, &s1, &j);
+    p521_fe_add(&t, &t, &t);
+    p521_fe_sub(&q.y, &q.y, &t);
+    p521_fe_add(&t, &a->z, &b->z);
+    p521_fe_sqr(&t, &t);
+    p521_fe_sub(&t, &t, &z1z1);
+    p521_fe_sub(&t, &t, &z2z2);
+    p521_fe_mul(&q.z, &t, &h);
+    *r = q;
+}
+
 static int p521_ge_set_gej_var(p521_ge *r, const p521_gej *a) {
     p521_fe zi, zz;
     if (p521_fe_is_zero(&a->z)) {

@@ -24,9 +24,7 @@ struct p521_context_struct {
 
 struct p521_scratch_struct {
     int allocated;
-    p521_ge pre_p[P521_TABLE_P];
-    p521_fe z[P521_TABLE_P];
-    p521_fe prefix[P521_TABLE_P];
+    p521_gej pre_p[P521_TABLE_P];
 };
 
 /* A 521-bit scalar can carry into bit 521. Width 16 digits fit int32_t,
@@ -68,21 +66,49 @@ static void p521_ecmult_add_digit(p521_gej *r, const p521_ge *table, int32_t dig
     }
 }
 
+static void p521_ecmult_precompute_p(p521_scratch *scratch, const p521_ge *p) {
+    p521_gej twice;
+    size_t i;
+    p521_gej_set_ge(&scratch->pre_p[0], p);
+    if (P521_TABLE_P > 1) {
+        p521_gej_double_var(&twice, &scratch->pre_p[0]);
+        for (i = 1; i < P521_TABLE_P; ++i) {
+            p521_gej_add_var(&scratch->pre_p[i], &scratch->pre_p[i - 1], &twice);
+        }
+    }
+}
+
+static void p521_ecmult_add_digit_p(p521_gej *r, const p521_gej *table, int32_t digit) {
+    unsigned int index = (unsigned int)(digit < 0 ? -digit : digit) >> 1;
+    /* The first odd multiple is the original affine input, Z=1. */
+    if (index == 0) {
+        p521_ge q;
+        q.x = table[0].x;
+        q.y = table[0].y;
+        if (digit < 0) p521_fe_negate(&q.y, &q.y);
+        p521_gej_add_ge_var(r, r, &q);
+        return;
+    }
+    if (digit < 0) {
+        p521_gej q = table[index];
+        p521_fe_negate(&q.y, &q.y);
+        p521_gej_add_var(r, r, &q);
+    } else {
+        p521_gej_add_var(r, r, &table[index]);
+    }
+}
+
 static void p521_ecmult_var(const p521_context *ctx, p521_scratch *scratch,
                             p521_gej *r, const p521_scalar *a,
                             const p521_ge *p, const p521_scalar *b) {
     int32_t wa[522], wb[522];
     int na, nb, bit;
-    p521_gej next, twice;
-    p521_ge step;
+    /* The variable-point table remains projective, avoiding two inversions
+     * at the cost of Jacobian additions during precomputation and the loop. */
     na = p521_wnaf(wa, a, P521_WINDOW_G);
     nb = p521_wnaf(wb, b, P521_WINDOW_P);
     if (nb != 0) {
-        p521_gej_set_ge(&next, p);
-        p521_gej_double_var(&twice, &next);
-        p521_ge_set_gej_var(&step, &twice);
-        p521_ge_table_batch(scratch->pre_p, scratch->z, scratch->prefix,
-                           P521_TABLE_P, &next, &step);
+        p521_ecmult_precompute_p(scratch, p);
     }
     p521_gej_clear(r);
     bit = na > nb ? na : nb;
@@ -92,7 +118,7 @@ static void p521_ecmult_var(const p521_context *ctx, p521_scratch *scratch,
             p521_ecmult_add_digit(r, ctx->pre_g, wa[bit]);
         }
         if (wb[bit] != 0) {
-            p521_ecmult_add_digit(r, scratch->pre_p, wb[bit]);
+            p521_ecmult_add_digit_p(r, scratch->pre_p, wb[bit]);
         }
     }
 }

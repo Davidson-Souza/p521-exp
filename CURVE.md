@@ -597,16 +597,18 @@ path are described in section 12. The OpenSSL signer in
   unsigned 64-bit accumulators, and serial weighted convolution. This
   representation is intended for 32-bit targets; scalar arithmetic uses
   a portable fallback where 128-bit integers are unavailable.
-- Both backends keep canonical field elements after each operation. Reduction
-  folds at bit 521. Squaring exploits symmetry; the serial nine-limb
-  square uses 45 coefficient products versus multiplication's 81.
+- Both backends keep canonical field elements after each operation. The
+  public 9×58 reducer splits coefficients independently before 64-bit carry
+  propagation and folds at bit 521; the 18×29 and secret reducers remain
+  separate. Squaring uses 45 coefficient products versus multiplication's 81.
   Granger–Scott multiplication is not implemented.
 - Field inversion uses a fixed chain of 520 squares and 13 multiplies;
   square roots use the exponent \(2^{519}\). Scalars use a separate
   nine-word Montgomery multiplier modulo the group order, with
   variable-time binary-GCD inversion.
 - Jacobian doubling uses EFD `dbl-2001-b` (3M+5S); the interleaved
-  multiplier uses affine tables and `madd-2007-bl` (7M+4S).
+  multiplier uses an affine generator table with `madd-2007-bl` (7M+4S)
+  and a Jacobian variable-point table with `add-2007-bl` (11M+5S).
   Infinity, equality, and inverse-point cases are handled explicitly.
   These are not complete or constant-time formulas.
 - ECDSA compares projective X against both `r*Z²` and `(r+n)*Z²`
@@ -622,22 +624,22 @@ path are described in section 12. The OpenSSL signer in
 `WINDOW_G` and `WINDOW_P` set `P521_WINDOW_G` and `P521_WINDOW_P`,
 respectively. Both independently accept **2 through 16**, and reject other
 values at compile time. Defaults are 6 and 5. A width `w` stores
-`2^(w-2)` positive odd affine multiples, with signs handled at lookup.
+`2^(w-2)` positive odd multiples, with signs handled at lookup.
 The signed recoding has 522 positions to accommodate its final carry.
 
 Each affine table entry occupies 144 bytes in either representation.
 The generator context stores its table plus the curve coefficient and
-ownership metadata. Variable-point scratch stores its table and two
-field-element arrays for batch inversion: 288 bytes per entry plus
-ownership metadata. Use the public size functions rather than hardcoding
-structure sizes. At width 16, the table alone is 2.25 MiB and the
-variable-point scratch arrays total 4.5 MiB.
+ownership metadata. Variable-point scratch stores Jacobian points, 216
+bytes per entry plus ownership metadata. Use the public size functions
+rather than hardcoding structure sizes. At width 16, the generator table
+is 2.25 MiB and variable-point scratch is approximately 3.375 MiB.
 
 The generator table is built once when the context is initialized, in
-64-point batches to bound stack workspace. Each variable-point table is
-built per equation with one batch inversion, plus one inversion to
-normalize `2P`. Larger variable windows can be substantially slower
-because precomputation is included in verification.
+64-point batches to bound stack workspace. The variable-point table is
+built per equation entirely in Jacobian coordinates; it needs no inversions.
+The first multiple is affine and uses mixed addition. Larger variable
+windows can be substantially slower because precomputation is included
+in verification.
 
 Contexts are immutable after initialization and can be shared.
 Scratch is mutable and must not be shared by simultaneous calls.
@@ -864,7 +866,8 @@ unless serialization belongs to the measured API. Diagnostic
 selection/checksum and coefficient-copy baselines are reported without
 automatically subtracting them. Phase fixtures are independent:
 **do not sum these timings into an alleged exact verification cost**.
-Checksums must agree across samples and same-backend comparison variants.
+Checksums must agree across samples of each binary. Internal Jacobian
+coordinates may differ across implementations for the same point.
 
 ```sh
 make -j4 BACKEND=58 all
@@ -1300,3 +1303,51 @@ taskset -c 0 python3 bench/schnorr_compare.py \
 Select an allowed CPU when CPU 0 is unavailable. The benchmark scripts build
 the pinned Go code in a temporary checkout and do not modify the supplied
 reference tree. These measurements are not a security audit.
+
+## 15. Public equation optimization experiments
+
+Starting from commit `ab63af2`, we tested separate and combined changes against
+the same 32-vector `aG+bP` workload as section 14. The retained implementation
+keeps every field result canonical: its 9×58 public reduction splits wide
+coefficients independently before carry propagation. Its variable-point odd
+multiples remain Jacobian, avoiding two per-equation affine inversions. The
+first multiple, which is already affine, uses mixed addition. Secret field
+reduction is unchanged.
+
+On the same Ryzen 5 2500U/KVM host, GCC 16.2.1 `-O3`, windows G=6/P=5,
+five rotated samples of 1,500 equations gave:
+
+| Implementation | Median µs/equation | Median equations/s |
+|---|---:|---:|
+| Previous 9×58 | 978.6 | 1,022 |
+| Optimized 9×58 | 758.9 | 1,318 |
+| Previous 18×29 | 1,661.9 | 602 |
+| Optimized 18×29 | 1,616.9 | 618 |
+| OpenSSL 4.1.0 | 559.3 | 1,788 |
+
+The 9×58 changes improved throughput 28.9% but did not reach OpenSSL:
+the optimized median is 35.7% slower in latency, or 73.7% of OpenSSL's
+throughput. The 18×29 result is measured on x86-64, not a 32-bit device.
+All five implementations matched 53 independent Python-oracle vectors and
+the timed checksums. The benchmark includes parsing, validation, per-point
+table creation and output serialization, excluding context creation.
+
+One separate five-sample run compared the isolated hypotheses: baseline
+964 µs, coefficient-split reduction only 777 µs, reduction plus projective
+table 764 µs, and those changes with mixed addition for the first table
+entry 723 µs. Different windows and runs have overlapping sample ranges;
+defaults remain G=6/P=5. Granular measurements of the reduction-only
+candidate gave 109.4 → 86.8 ns for field multiplication and 100.2 → 78.8 ns
+for squaring. These independent phases are not additive. A separate run
+measured the final code's variable-point precomputation at 11.5 µs versus
+138.9 µs for the previous affine table, with more expensive projective
+additions during the joint loop.
+
+Raw samples, workload hashes, ranges and timing scope are retained in
+[`bench/optimization-final.json`](bench/optimization-final.json),
+[`bench/optimization-experiments.json`](bench/optimization-experiments.json),
+[`bench/optimization-granular.json`](bench/optimization-granular.json) and
+[`bench/optimization-granular-combined.json`](bench/optimization-granular-combined.json).
+The isolated experiment binaries were temporary; the committed baseline and
+the retained source can be rebuilt to reproduce their comparison. These
+measurements are not a constant-time or security audit.

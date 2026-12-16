@@ -106,6 +106,47 @@ static inline void p521_fe_finish_sum(p521_fe *r, uint64_t carry) {
     }
 }
 
+#ifndef P521_FIELD_29
+/* Split each coefficient at radix B=2^58 independently, then fold the
+ * part above bit 521 into limb zero.  With c[i] < 17 B^2, the folded
+ * first limb is < 35 B and every other temporary is < 18 B; both fit
+ * in uint64_t (35 B < 2^64).  The subsequent carry sweep is therefore
+ * only 64 bits wide, and its top carry is < 36.  Folding that carry into
+ * the normalized 521-bit value gives a sum < 2p.  The final +1 sweep
+ * and finish_sum canonicalize it, including the representation of p.
+ * Read every coefficient before writing r, including for aliased inputs. */
+static void p521_fe_reduce(p521_fe *r, p521_fe_wide c[P521_FE_LIMBS]) {
+    uint64_t t[P521_FE_LIMBS], carry, word;
+    unsigned int i;
+
+    t[0] = ((uint64_t)c[0] & P521_FE_MASK) +
+           (uint64_t)(c[8] >> (P521_FE_BITS - 1));
+    for (i = 1; i < P521_FE_LIMBS - 1; ++i) {
+        t[i] = ((uint64_t)c[i] & P521_FE_MASK) +
+               (uint64_t)(c[i - 1] >> P521_FE_BITS);
+    }
+    t[8] = ((uint64_t)c[8] & P521_FE_TOP_MASK) +
+           (uint64_t)(c[7] >> P521_FE_BITS);
+
+    carry = 0;
+    for (i = 0; i < P521_FE_LIMBS - 1; ++i) {
+        word = t[i] + carry;
+        t[i] = word & P521_FE_MASK;
+        carry = word >> P521_FE_BITS;
+    }
+    word = t[8] + carry;
+    t[8] = word & P521_FE_TOP_MASK;
+    carry = (word >> (P521_FE_BITS - 1)) + 1;
+    for (i = 0; i < P521_FE_LIMBS - 1; ++i) {
+        word = t[i] + carry;
+        r->n[i] = (p521_fe_limb)(word & P521_FE_MASK);
+        carry = word >> P521_FE_BITS;
+    }
+    word = t[8] + carry;
+    r->n[8] = (p521_fe_limb)(word & P521_FE_TOP_MASK);
+    p521_fe_finish_sum(r, word >> (P521_FE_BITS - 1));
+}
+#else
 /* Weighted convolution uses B^N = 2 (mod p). Each input coefficient is
  * < (2N-1)B^2. One wide carry sweep leaves low limbs <B and a top carry
  * F<4NB. Folding F adds it to a 521-bit L, with L+F<2p. The remaining
@@ -131,6 +172,7 @@ static void p521_fe_reduce(p521_fe *r, p521_fe_wide c[P521_FE_LIMBS]) {
     r->n[P521_FE_LIMBS - 1] = (p521_fe_limb)(word & P521_FE_TOP_MASK);
     p521_fe_finish_sum(r, word >> (P521_FE_BITS - 1));
 }
+#endif
 
 static inline void p521_fe_add(p521_fe *r, const p521_fe *a, const p521_fe *b) {
     uint64_t carry, word;

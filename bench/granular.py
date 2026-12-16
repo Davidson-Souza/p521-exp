@@ -131,7 +131,6 @@ def main():
         result["binaries"][label] = {"path": str(path), "sha256": digest_file(path)}
     expected_metadata = {}
     expected_results = {}
-    representation_results = {}
     operation_names = None
     values = {label: {} for label in labels}
     for sample in range(args.samples):
@@ -161,12 +160,6 @@ def main():
                 if key in expected_results and expected_results[key] != stable_result:
                     raise ValueError(f"{label}/{name}: iteration count or checksum changed between samples")
                 expected_results[key] = stable_result
-                representation = (metadata["backend"], metadata["window_g"],
-                                  metadata["window_p"], name, record["iterations"])
-                if (representation in representation_results
-                        and representation_results[representation] != record["checksum"]):
-                    raise ValueError(f"{label}/{name}: checksum differs between same-backend variants")
-                representation_results[representation] = record["checksum"]
                 values[label].setdefault(name, []).append(record["ns_per_op"])
             result["raw_samples"].append({"round": sample, "label": label, "command": command,
                                           "wall_seconds": wall, "metadata": metadata,

@@ -60,13 +60,7 @@ static unsigned long parse_iterations(const char *arg) {
 /* Faithful copies of the two contiguous phases in p521_ecmult_var. Keeping
  * these here permits measuring the loop without modifying production code. */
 static void precompute(p521_scratch *scratch, const p521_ge *point) {
-    p521_gej next, twice;
-    p521_ge step;
-    p521_gej_set_ge(&next, point);
-    p521_gej_double_var(&twice, &next);
-    p521_ge_set_gej_var(&step, &twice);
-    p521_ge_table_batch(scratch->pre_p, scratch->z, scratch->prefix,
-                       P521_TABLE_P, &next, &step);
+    p521_ecmult_precompute_p(scratch, point);
 }
 
 static void joint_loop(p521_gej *r, const p521_context *ctx,
@@ -77,7 +71,7 @@ static void joint_loop(p521_gej *r, const p521_context *ctx,
     while (bit-- > 0) {
         p521_gej_double_var(r, r);
         if (wa[bit]) p521_ecmult_add_digit(r, ctx->pre_g, wa[bit]);
-        if (wb[bit]) p521_ecmult_add_digit(r, table->pre_p, wb[bit]);
+        if (wb[bit]) p521_ecmult_add_digit_p(r, table->pre_p, wb[bit]);
     }
 }
 
@@ -189,8 +183,8 @@ static void validate_fixture(const p521_context *ctx, p521_scratch *work,
     require(same_projective(&j, &reference), "timed Jacobian doubling reference");
     require(p521_ge_set_gej_var(&step, &f->jacobian), "table step finite");
     for (t = 0; t < P521_TABLE_P; ++t) {
-        p521_gej_set_ge(&j, &work->pre_p[t]);
-        require(same_projective(&j, &next) && same_affine(&work->pre_p[t], &f->table->pre_p[t]),
+        require(same_projective(&work->pre_p[t], &next) &&
+                same_projective(&work->pre_p[t], &f->table->pre_p[t]),
                 "precomputation odd multiple");
         p521_gej_add_ge_var(&next, &next, &step);
     }

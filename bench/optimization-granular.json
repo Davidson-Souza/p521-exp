@@ -1,0 +1,2217 @@
+{
+  "schema": 1,
+  "benchmark": "p521-granular-comparison",
+  "reference": "baseline",
+  "samples_per_binary": 5,
+  "base_iterations": 150,
+  "host": {
+    "platform": "Linux-7.2.15-hardened1-1-hardened-x86_64-with-glibc2.44",
+    "machine": "x86_64",
+    "python": "3.14.10",
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "selected_cpu": 0
+  },
+  "ratio_definition": "reference median ns/op divided by binary median ns/op; greater than 1 is faster",
+  "timing_contract": "Independent fixture timings; no subtraction of harness baselines and no additive phase totals.",
+  "binaries": {
+    "baseline": {
+      "path": "/home/work/test_shrinks_signet/libp512/build/experiment-baseline/granular",
+      "sha256": "0c287e262d176d8b2145e7ed083ba57230c09632e48b122a23a630d62bcf9956"
+    },
+    "field": {
+      "path": "/tmp/p521-field-exp/build/exp/granular",
+      "sha256": "cb19d17fc4e8c446be5baaac3bdcb03883a1c706fc4e129a6eb71058c916b64e"
+    }
+  },
+  "execution_order": [
+    [
+      "baseline",
+      "field"
+    ],
+    [
+      "field",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "field"
+    ],
+    [
+      "field",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "field"
+    ]
+  ],
+  "raw_samples": [
+    {
+      "round": 0,
+      "label": "baseline",
+      "command": [
+        "/home/work/test_shrinks_signet/libp512/build/experiment-baseline/granular",
+        "--iterations",
+        "150"
+      ],
+      "wall_seconds": 1.3480088820215315,
+      "metadata": {
+        "schema": 1,
+        "benchmark": "p521-granular",
+        "backend": "9x58-serial",
+        "window_g": 6,
+        "window_p": 5,
+        "base_iterations": 150,
+        "corpus_size": 16,
+        "fixture_setup_and_validation_ns": 130100246,
+        "clock": "CLOCK_MONOTONIC",
+        "validation": "algebraic, binary reference, timed corpus checksums",
+        "timing_contract": "independent phases; include selection/checksum/barriers; not additive"
+      },
+      "operations": [
+        {
+          "operation": "harness_select_checksum",
+          "iterations": 150000,
+          "elapsed_ns": 117686,
+          "ns_per_op": 0.784573,
+          "checksum": "f790fad23d693de8"
+        },
+        {
+          "operation": "field_add",
+          "iterations": 150000,
+          "elapsed_ns": 1124485,
+          "ns_per_op": 7.496566,
+          "checksum": "96f4eedbfbb8dba0"
+        },
+        {
+          "operation": "field_sub",
+          "iterations": 150000,
+          "elapsed_ns": 1414990,
+          "ns_per_op": 9.433267,
+          "checksum": "582d06c87f1ae9c7"
+        },
+        {
+          "operation": "field_mul",
+          "iterations": 150000,
+          "elapsed_ns": 16233878,
+          "ns_per_op": 108.225853,
+          "checksum": "3e179298dff63275"
+        },
+        {
+          "operation": "field_sqr",
+          "iterations": 150000,
+          "elapsed_ns": 15028333,
+          "ns_per_op": 100.188887,
+          "checksum": "4a0ba197d178dc3d"
+        },
+        {
+          "operation": "field_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 82120927,
+          "ns_per_op": 54747.2847,
+          "checksum": "fe75ac3a366ea298"
+        },
+        {
+          "operation": "harness_coefficient_copy",
+          "iterations": 150000,
+          "elapsed_ns": 399854,
+          "ns_per_op": 2.665694,
+          "checksum": "40000000027fb988"
+        },
+        {
+          "operation": "field_mul_carry_normalize_including_copy",
+          "iterations": 150000,
+          "elapsed_ns": 7592512,
+          "ns_per_op": 50.616747,
+          "checksum": "00000000020d48a8"
+        },
+        {
+          "operation": "scalar_mul",
+          "iterations": 15000,
+          "elapsed_ns": 5023093,
+          "ns_per_op": 334.872864,
+          "checksum": "033a72a3afd46cc6"
+        },
+        {
+          "operation": "scalar_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 44714548,
+          "ns_per_op": 29809.698618,
+          "checksum": "0b6de2cd1f0ab203"
+        },
+        {
+          "operation": "jacobian_double",
+          "iterations": 15000,
+          "elapsed_ns": 16429137,
+          "ns_per_op": 1095.275798,
+          "checksum": "1c3820fc66cccc11"
+        },
+        {
+          "operation": "jacobian_mixed_add",
+          "iterations": 15000,
+          "elapsed_ns": 32125389,
+          "ns_per_op": 2141.692598,
+          "checksum": "66fa112644471d01"
+        },
+        {
+          "operation": "jacobian_to_affine",
+          "iterations": 1500,
+          "elapsed_ns": 86035897,
+          "ns_per_op": 57357.264527,
+          "checksum": "fe83ddce0781754b"
+        },
+        {
+          "operation": "sec1_parse_uncompressed",
+          "iterations": 15000,
+          "elapsed_ns": 9644621,
+          "ns_per_op": 642.974721,
+          "checksum": "ca6d8ee9449a21f7"
+        },
+        {
+          "operation": "sec1_parse_compressed",
+          "iterations": 1500,
+          "elapsed_ns": 78234786,
+          "ns_per_op": 52156.523957,
+          "checksum": "2e4d141d13a14a02"
+        },
+        {
+          "operation": "variable_point_precompute",
+          "iterations": 1500,
+          "elapsed_ns": 194899158,
+          "ns_per_op": 129932.771903,
+          "checksum": "be8cf591adc73157"
+        },
+        {
+          "operation": "wnaf_pair",
+          "iterations": 15000,
+          "elapsed_ns": 15211543,
+          "ns_per_op": 1014.102856,
+          "checksum": "0000000000ee6c5b"
+        },
+        {
+          "operation": "joint_double_scalar_loop_only",
+          "iterations": 150,
+          "elapsed_ns": 119182167,
+          "ns_per_op": 794547.779175,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_internal_complete",
+          "iterations": 150,
+          "elapsed_ns": 136483336,
+          "ns_per_op": 909888.907336,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_public_complete",
+          "iterations": 150,
+          "elapsed_ns": 147302621,
+          "ns_per_op": 982017.473628,
+          "checksum": "0000000000004ce2"
+        },
+        {
+          "operation": "ecdsa_verify_valid_uncompressed",
+          "iterations": 150,
+          "elapsed_ns": 142328456,
+          "ns_per_op": 948856.373628,
+          "checksum": "0000000000000096"
+        }
+      ],
+      "stderr": ""
+    },
+    {
+      "round": 0,
+      "label": "field",
+      "command": [
+        "/tmp/p521-field-exp/build/exp/granular",
+        "--iterations",
+        "150"
+      ],
+      "wall_seconds": 1.0885033360682428,
+      "metadata": {
+        "schema": 1,
+        "benchmark": "p521-granular",
+        "backend": "9x58-serial",
+        "window_g": 6,
+        "window_p": 5,
+        "base_iterations": 150,
+        "corpus_size": 16,
+        "fixture_setup_and_validation_ns": 89248617,
+        "clock": "CLOCK_MONOTONIC",
+        "validation": "algebraic, binary reference, timed corpus checksums",
+        "timing_contract": "independent phases; include selection/checksum/barriers; not additive"
+      },
+      "operations": [
+        {
+          "operation": "harness_select_checksum",
+          "iterations": 150000,
+          "elapsed_ns": 83202,
+          "ns_per_op": 0.55468,
+          "checksum": "f790fad23d693de8"
+        },
+        {
+          "operation": "field_add",
+          "iterations": 150000,
+          "elapsed_ns": 1187438,
+          "ns_per_op": 7.916253,
+          "checksum": "96f4eedbfbb8dba0"
+        },
+        {
+          "operation": "field_sub",
+          "iterations": 150000,
+          "elapsed_ns": 1431430,
+          "ns_per_op": 9.542867,
+          "checksum": "582d06c87f1ae9c7"
+        },
+        {
+          "operation": "field_mul",
+          "iterations": 150000,
+          "elapsed_ns": 13017163,
+          "ns_per_op": 86.781086,
+          "checksum": "3e179298dff63275"
+        },
+        {
+          "operation": "field_sqr",
+          "iterations": 150000,
+          "elapsed_ns": 11814464,
+          "ns_per_op": 78.763093,
+          "checksum": "4a0ba197d178dc3d"
+        },
+        {
+          "operation": "field_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 61624491,
+          "ns_per_op": 41082.993926,
+          "checksum": "fe75ac3a366ea298"
+        },
+        {
+          "operation": "harness_coefficient_copy",
+          "iterations": 150000,
+          "elapsed_ns": 434597,
+          "ns_per_op": 2.897313,
+          "checksum": "40000000027fb988"
+        },
+        {
+          "operation": "field_mul_carry_normalize_including_copy",
+          "iterations": 150000,
+          "elapsed_ns": 3100589,
+          "ns_per_op": 20.670593,
+          "checksum": "00000000020d48a8"
+        },
+        {
+          "operation": "scalar_mul",
+          "iterations": 15000,
+          "elapsed_ns": 5305786,
+          "ns_per_op": 353.719061,
+          "checksum": "033a72a3afd46cc6"
+        },
+        {
+          "operation": "scalar_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 46473004,
+          "ns_per_op": 30982.002616,
+          "checksum": "0b6de2cd1f0ab203"
+        },
+        {
+          "operation": "jacobian_double",
+          "iterations": 15000,
+          "elapsed_ns": 14143392,
+          "ns_per_op": 942.892799,
+          "checksum": "1c3820fc66cccc11"
+        },
+        {
+          "operation": "jacobian_mixed_add",
+          "iterations": 15000,
+          "elapsed_ns": 17579340,
+          "ns_per_op": 1171.955994,
+          "checksum": "66fa112644471d01"
+        },
+        {
+          "operation": "jacobian_to_affine",
+          "iterations": 1500,
+          "elapsed_ns": 62984732,
+          "ns_per_op": 41989.82132,
+          "checksum": "fe83ddce0781754b"
+        },
+        {
+          "operation": "sec1_parse_uncompressed",
+          "iterations": 15000,
+          "elapsed_ns": 8658772,
+          "ns_per_op": 577.251473,
+          "checksum": "ca6d8ee9449a21f7"
+        },
+        {
+          "operation": "sec1_parse_compressed",
+          "iterations": 1500,
+          "elapsed_ns": 59409961,
+          "ns_per_op": 39606.640736,
+          "checksum": "2e4d141d13a14a02"
+        },
+        {
+          "operation": "variable_point_precompute",
+          "iterations": 1500,
+          "elapsed_ns": 150516791,
+          "ns_per_op": 100344.527202,
+          "checksum": "be8cf591adc73157"
+        },
+        {
+          "operation": "wnaf_pair",
+          "iterations": 15000,
+          "elapsed_ns": 16096746,
+          "ns_per_op": 1073.116406,
+          "checksum": "0000000000ee6c5b"
+        },
+        {
+          "operation": "joint_double_scalar_loop_only",
+          "iterations": 150,
+          "elapsed_ns": 98615596,
+          "ns_per_op": 657437.307139,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_internal_complete",
+          "iterations": 150,
+          "elapsed_ns": 116095440,
+          "ns_per_op": 773969.599977,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_public_complete",
+          "iterations": 150,
+          "elapsed_ns": 123220408,
+          "ns_per_op": 821469.385798,
+          "checksum": "0000000000004ce2"
+        },
+        {
+          "operation": "ecdsa_verify_valid_uncompressed",
+          "iterations": 150,
+          "elapsed_ns": 121926107,
+          "ns_per_op": 812840.71474,
+          "checksum": "0000000000000096"
+        }
+      ],
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "label": "field",
+      "command": [
+        "/tmp/p521-field-exp/build/exp/granular",
+        "--iterations",
+        "150"
+      ],
+      "wall_seconds": 1.1422890429385006,
+      "metadata": {
+        "schema": 1,
+        "benchmark": "p521-granular",
+        "backend": "9x58-serial",
+        "window_g": 6,
+        "window_p": 5,
+        "base_iterations": 150,
+        "corpus_size": 16,
+        "fixture_setup_and_validation_ns": 91994066,
+        "clock": "CLOCK_MONOTONIC",
+        "validation": "algebraic, binary reference, timed corpus checksums",
+        "timing_contract": "independent phases; include selection/checksum/barriers; not additive"
+      },
+      "operations": [
+        {
+          "operation": "harness_select_checksum",
+          "iterations": 150000,
+          "elapsed_ns": 89278,
+          "ns_per_op": 0.595187,
+          "checksum": "f790fad23d693de8"
+        },
+        {
+          "operation": "field_add",
+          "iterations": 150000,
+          "elapsed_ns": 1222251,
+          "ns_per_op": 8.14834,
+          "checksum": "96f4eedbfbb8dba0"
+        },
+        {
+          "operation": "field_sub",
+          "iterations": 150000,
+          "elapsed_ns": 1422818,
+          "ns_per_op": 9.485454,
+          "checksum": "582d06c87f1ae9c7"
+        },
+        {
+          "operation": "field_mul",
+          "iterations": 150000,
+          "elapsed_ns": 13182055,
+          "ns_per_op": 87.880366,
+          "checksum": "3e179298dff63275"
+        },
+        {
+          "operation": "field_sqr",
+          "iterations": 150000,
+          "elapsed_ns": 12064165,
+          "ns_per_op": 80.427766,
+          "checksum": "4a0ba197d178dc3d"
+        },
+        {
+          "operation": "field_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 65227049,
+          "ns_per_op": 43484.699291,
+          "checksum": "fe75ac3a366ea298"
+        },
+        {
+          "operation": "harness_coefficient_copy",
+          "iterations": 150000,
+          "elapsed_ns": 419662,
+          "ns_per_op": 2.797746,
+          "checksum": "40000000027fb988"
+        },
+        {
+          "operation": "field_mul_carry_normalize_including_copy",
+          "iterations": 150000,
+          "elapsed_ns": 3525706,
+          "ns_per_op": 23.504707,
+          "checksum": "00000000020d48a8"
+        },
+        {
+          "operation": "scalar_mul",
+          "iterations": 15000,
+          "elapsed_ns": 5351571,
+          "ns_per_op": 356.771393,
+          "checksum": "033a72a3afd46cc6"
+        },
+        {
+          "operation": "scalar_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 50949170,
+          "ns_per_op": 33966.113348,
+          "checksum": "0b6de2cd1f0ab203"
+        },
+        {
+          "operation": "jacobian_double",
+          "iterations": 15000,
+          "elapsed_ns": 12895806,
+          "ns_per_op": 859.7204,
+          "checksum": "1c3820fc66cccc11"
+        },
+        {
+          "operation": "jacobian_mixed_add",
+          "iterations": 15000,
+          "elapsed_ns": 19159554,
+          "ns_per_op": 1277.303603,
+          "checksum": "66fa112644471d01"
+        },
+        {
+          "operation": "jacobian_to_affine",
+          "iterations": 1500,
+          "elapsed_ns": 115441790,
+          "ns_per_op": 76961.193389,
+          "checksum": "fe83ddce0781754b"
+        },
+        {
+          "operation": "sec1_parse_uncompressed",
+          "iterations": 15000,
+          "elapsed_ns": 8226156,
+          "ns_per_op": 548.4104,
+          "checksum": "ca6d8ee9449a21f7"
+        },
+        {
+          "operation": "sec1_parse_compressed",
+          "iterations": 1500,
+          "elapsed_ns": 57848162,
+          "ns_per_op": 38565.441345,
+          "checksum": "2e4d141d13a14a02"
+        },
+        {
+          "operation": "variable_point_precompute",
+          "iterations": 1500,
+          "elapsed_ns": 148718995,
+          "ns_per_op": 99145.996695,
+          "checksum": "be8cf591adc73157"
+        },
+        {
+          "operation": "wnaf_pair",
+          "iterations": 15000,
+          "elapsed_ns": 16499709,
+          "ns_per_op": 1099.980607,
+          "checksum": "0000000000ee6c5b"
+        },
+        {
+          "operation": "joint_double_scalar_loop_only",
+          "iterations": 150,
+          "elapsed_ns": 99968881,
+          "ns_per_op": 666459.205871,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_internal_complete",
+          "iterations": 150,
+          "elapsed_ns": 116342333,
+          "ns_per_op": 775615.554303,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_public_complete",
+          "iterations": 150,
+          "elapsed_ns": 125769757,
+          "ns_per_op": 838465.046448,
+          "checksum": "0000000000004ce2"
+        },
+        {
+          "operation": "ecdsa_verify_valid_uncompressed",
+          "iterations": 150,
+          "elapsed_ns": 120391245,
+          "ns_per_op": 802608.3,
+          "checksum": "0000000000000096"
+        }
+      ],
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "label": "baseline",
+      "command": [
+        "/home/work/test_shrinks_signet/libp512/build/experiment-baseline/granular",
+        "--iterations",
+        "150"
+      ],
+      "wall_seconds": 1.3659157808870077,
+      "metadata": {
+        "schema": 1,
+        "benchmark": "p521-granular",
+        "backend": "9x58-serial",
+        "window_g": 6,
+        "window_p": 5,
+        "base_iterations": 150,
+        "corpus_size": 16,
+        "fixture_setup_and_validation_ns": 110664276,
+        "clock": "CLOCK_MONOTONIC",
+        "validation": "algebraic, binary reference, timed corpus checksums",
+        "timing_contract": "independent phases; include selection/checksum/barriers; not additive"
+      },
+      "operations": [
+        {
+          "operation": "harness_select_checksum",
+          "iterations": 150000,
+          "elapsed_ns": 87966,
+          "ns_per_op": 0.58644,
+          "checksum": "f790fad23d693de8"
+        },
+        {
+          "operation": "field_add",
+          "iterations": 150000,
+          "elapsed_ns": 1135275,
+          "ns_per_op": 7.5685,
+          "checksum": "96f4eedbfbb8dba0"
+        },
+        {
+          "operation": "field_sub",
+          "iterations": 150000,
+          "elapsed_ns": 1428414,
+          "ns_per_op": 9.522761,
+          "checksum": "582d06c87f1ae9c7"
+        },
+        {
+          "operation": "field_mul",
+          "iterations": 150000,
+          "elapsed_ns": 17008339,
+          "ns_per_op": 113.388927,
+          "checksum": "3e179298dff63275"
+        },
+        {
+          "operation": "field_sqr",
+          "iterations": 150000,
+          "elapsed_ns": 15756648,
+          "ns_per_op": 105.04432,
+          "checksum": "4a0ba197d178dc3d"
+        },
+        {
+          "operation": "field_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 83475313,
+          "ns_per_op": 55650.208611,
+          "checksum": "fe75ac3a366ea298"
+        },
+        {
+          "operation": "harness_coefficient_copy",
+          "iterations": 150000,
+          "elapsed_ns": 402806,
+          "ns_per_op": 2.685374,
+          "checksum": "40000000027fb988"
+        },
+        {
+          "operation": "field_mul_carry_normalize_including_copy",
+          "iterations": 150000,
+          "elapsed_ns": 7779579,
+          "ns_per_op": 51.863859,
+          "checksum": "00000000020d48a8"
+        },
+        {
+          "operation": "scalar_mul",
+          "iterations": 15000,
+          "elapsed_ns": 5318138,
+          "ns_per_op": 354.542537,
+          "checksum": "033a72a3afd46cc6"
+        },
+        {
+          "operation": "scalar_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 47752328,
+          "ns_per_op": 31834.885323,
+          "checksum": "0b6de2cd1f0ab203"
+        },
+        {
+          "operation": "jacobian_double",
+          "iterations": 15000,
+          "elapsed_ns": 15288710,
+          "ns_per_op": 1019.247326,
+          "checksum": "1c3820fc66cccc11"
+        },
+        {
+          "operation": "jacobian_mixed_add",
+          "iterations": 15000,
+          "elapsed_ns": 21066280,
+          "ns_per_op": 1404.418657,
+          "checksum": "66fa112644471d01"
+        },
+        {
+          "operation": "jacobian_to_affine",
+          "iterations": 1500,
+          "elapsed_ns": 84735204,
+          "ns_per_op": 56490.136,
+          "checksum": "fe83ddce0781754b"
+        },
+        {
+          "operation": "sec1_parse_uncompressed",
+          "iterations": 15000,
+          "elapsed_ns": 10375323,
+          "ns_per_op": 691.6882,
+          "checksum": "ca6d8ee9449a21f7"
+        },
+        {
+          "operation": "sec1_parse_compressed",
+          "iterations": 1500,
+          "elapsed_ns": 78711388,
+          "ns_per_op": 52474.258623,
+          "checksum": "2e4d141d13a14a02"
+        },
+        {
+          "operation": "variable_point_precompute",
+          "iterations": 1500,
+          "elapsed_ns": 198336755,
+          "ns_per_op": 132224.503284,
+          "checksum": "be8cf591adc73157"
+        },
+        {
+          "operation": "wnaf_pair",
+          "iterations": 15000,
+          "elapsed_ns": 15566832,
+          "ns_per_op": 1037.78881,
+          "checksum": "0000000000ee6c5b"
+        },
+        {
+          "operation": "joint_double_scalar_loop_only",
+          "iterations": 150,
+          "elapsed_ns": 121819265,
+          "ns_per_op": 812128.434579,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_internal_complete",
+          "iterations": 150,
+          "elapsed_ns": 140131963,
+          "ns_per_op": 934213.087894,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_public_complete",
+          "iterations": 150,
+          "elapsed_ns": 161995724,
+          "ns_per_op": 1079971.49229,
+          "checksum": "0000000000004ce2"
+        },
+        {
+          "operation": "ecdsa_verify_valid_uncompressed",
+          "iterations": 150,
+          "elapsed_ns": 154752306,
+          "ns_per_op": 1031682.039611,
+          "checksum": "0000000000000096"
+        }
+      ],
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "label": "baseline",
+      "command": [
+        "/home/work/test_shrinks_signet/libp512/build/experiment-baseline/granular",
+        "--iterations",
+        "150"
+      ],
+      "wall_seconds": 1.3671064749360085,
+      "metadata": {
+        "schema": 1,
+        "benchmark": "p521-granular",
+        "backend": "9x58-serial",
+        "window_g": 6,
+        "window_p": 5,
+        "base_iterations": 150,
+        "corpus_size": 16,
+        "fixture_setup_and_validation_ns": 125311970,
+        "clock": "CLOCK_MONOTONIC",
+        "validation": "algebraic, binary reference, timed corpus checksums",
+        "timing_contract": "independent phases; include selection/checksum/barriers; not additive"
+      },
+      "operations": [
+        {
+          "operation": "harness_select_checksum",
+          "iterations": 150000,
+          "elapsed_ns": 90699,
+          "ns_per_op": 0.60466,
+          "checksum": "f790fad23d693de8"
+        },
+        {
+          "operation": "field_add",
+          "iterations": 150000,
+          "elapsed_ns": 1203302,
+          "ns_per_op": 8.022014,
+          "checksum": "96f4eedbfbb8dba0"
+        },
+        {
+          "operation": "field_sub",
+          "iterations": 150000,
+          "elapsed_ns": 1554598,
+          "ns_per_op": 10.363986,
+          "checksum": "582d06c87f1ae9c7"
+        },
+        {
+          "operation": "field_mul",
+          "iterations": 150000,
+          "elapsed_ns": 16986187,
+          "ns_per_op": 113.241247,
+          "checksum": "3e179298dff63275"
+        },
+        {
+          "operation": "field_sqr",
+          "iterations": 150000,
+          "elapsed_ns": 15459851,
+          "ns_per_op": 103.065674,
+          "checksum": "4a0ba197d178dc3d"
+        },
+        {
+          "operation": "field_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 83008443,
+          "ns_per_op": 55338.962004,
+          "checksum": "fe75ac3a366ea298"
+        },
+        {
+          "operation": "harness_coefficient_copy",
+          "iterations": 150000,
+          "elapsed_ns": 427331,
+          "ns_per_op": 2.848872,
+          "checksum": "40000000027fb988"
+        },
+        {
+          "operation": "field_mul_carry_normalize_including_copy",
+          "iterations": 150000,
+          "elapsed_ns": 7968745,
+          "ns_per_op": 53.124966,
+          "checksum": "00000000020d48a8"
+        },
+        {
+          "operation": "scalar_mul",
+          "iterations": 15000,
+          "elapsed_ns": 5105819,
+          "ns_per_op": 340.387939,
+          "checksum": "033a72a3afd46cc6"
+        },
+        {
+          "operation": "scalar_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 46932663,
+          "ns_per_op": 31288.442047,
+          "checksum": "0b6de2cd1f0ab203"
+        },
+        {
+          "operation": "jacobian_double",
+          "iterations": 15000,
+          "elapsed_ns": 15597824,
+          "ns_per_op": 1039.854934,
+          "checksum": "1c3820fc66cccc11"
+        },
+        {
+          "operation": "jacobian_mixed_add",
+          "iterations": 15000,
+          "elapsed_ns": 21150891,
+          "ns_per_op": 1410.059398,
+          "checksum": "66fa112644471d01"
+        },
+        {
+          "operation": "jacobian_to_affine",
+          "iterations": 1500,
+          "elapsed_ns": 84643417,
+          "ns_per_op": 56428.944692,
+          "checksum": "fe83ddce0781754b"
+        },
+        {
+          "operation": "sec1_parse_uncompressed",
+          "iterations": 15000,
+          "elapsed_ns": 9721394,
+          "ns_per_op": 648.092944,
+          "checksum": "ca6d8ee9449a21f7"
+        },
+        {
+          "operation": "sec1_parse_compressed",
+          "iterations": 1500,
+          "elapsed_ns": 80746164,
+          "ns_per_op": 53830.776053,
+          "checksum": "2e4d141d13a14a02"
+        },
+        {
+          "operation": "variable_point_precompute",
+          "iterations": 1500,
+          "elapsed_ns": 196821420,
+          "ns_per_op": 131214.279992,
+          "checksum": "be8cf591adc73157"
+        },
+        {
+          "operation": "wnaf_pair",
+          "iterations": 15000,
+          "elapsed_ns": 16020546,
+          "ns_per_op": 1068.036398,
+          "checksum": "0000000000ee6c5b"
+        },
+        {
+          "operation": "joint_double_scalar_loop_only",
+          "iterations": 150,
+          "elapsed_ns": 120588392,
+          "ns_per_op": 803922.613462,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_internal_complete",
+          "iterations": 150,
+          "elapsed_ns": 139649471,
+          "ns_per_op": 930996.473568,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_public_complete",
+          "iterations": 150,
+          "elapsed_ns": 148138246,
+          "ns_per_op": 987588.306889,
+          "checksum": "0000000000004ce2"
+        },
+        {
+          "operation": "ecdsa_verify_valid_uncompressed",
+          "iterations": 150,
+          "elapsed_ns": 163683849,
+          "ns_per_op": 1091225.659475,
+          "checksum": "0000000000000096"
+        }
+      ],
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "label": "field",
+      "command": [
+        "/tmp/p521-field-exp/build/exp/granular",
+        "--iterations",
+        "150"
+      ],
+      "wall_seconds": 1.1306825049687177,
+      "metadata": {
+        "schema": 1,
+        "benchmark": "p521-granular",
+        "backend": "9x58-serial",
+        "window_g": 6,
+        "window_p": 5,
+        "base_iterations": 150,
+        "corpus_size": 16,
+        "fixture_setup_and_validation_ns": 103658865,
+        "clock": "CLOCK_MONOTONIC",
+        "validation": "algebraic, binary reference, timed corpus checksums",
+        "timing_contract": "independent phases; include selection/checksum/barriers; not additive"
+      },
+      "operations": [
+        {
+          "operation": "harness_select_checksum",
+          "iterations": 150000,
+          "elapsed_ns": 110309,
+          "ns_per_op": 0.735394,
+          "checksum": "f790fad23d693de8"
+        },
+        {
+          "operation": "field_add",
+          "iterations": 150000,
+          "elapsed_ns": 1246977,
+          "ns_per_op": 8.313181,
+          "checksum": "96f4eedbfbb8dba0"
+        },
+        {
+          "operation": "field_sub",
+          "iterations": 150000,
+          "elapsed_ns": 1461326,
+          "ns_per_op": 9.742173,
+          "checksum": "582d06c87f1ae9c7"
+        },
+        {
+          "operation": "field_mul",
+          "iterations": 150000,
+          "elapsed_ns": 13146833,
+          "ns_per_op": 87.645554,
+          "checksum": "3e179298dff63275"
+        },
+        {
+          "operation": "field_sqr",
+          "iterations": 150000,
+          "elapsed_ns": 12134570,
+          "ns_per_op": 80.897134,
+          "checksum": "4a0ba197d178dc3d"
+        },
+        {
+          "operation": "field_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 62494940,
+          "ns_per_op": 41663.293416,
+          "checksum": "fe75ac3a366ea298"
+        },
+        {
+          "operation": "harness_coefficient_copy",
+          "iterations": 150000,
+          "elapsed_ns": 423546,
+          "ns_per_op": 2.823641,
+          "checksum": "40000000027fb988"
+        },
+        {
+          "operation": "field_mul_carry_normalize_including_copy",
+          "iterations": 150000,
+          "elapsed_ns": 3337472,
+          "ns_per_op": 22.249813,
+          "checksum": "00000000020d48a8"
+        },
+        {
+          "operation": "scalar_mul",
+          "iterations": 15000,
+          "elapsed_ns": 5309669,
+          "ns_per_op": 353.977938,
+          "checksum": "033a72a3afd46cc6"
+        },
+        {
+          "operation": "scalar_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 46786492,
+          "ns_per_op": 31190.994661,
+          "checksum": "0b6de2cd1f0ab203"
+        },
+        {
+          "operation": "jacobian_double",
+          "iterations": 15000,
+          "elapsed_ns": 13529180,
+          "ns_per_op": 901.945339,
+          "checksum": "1c3820fc66cccc11"
+        },
+        {
+          "operation": "jacobian_mixed_add",
+          "iterations": 15000,
+          "elapsed_ns": 18079096,
+          "ns_per_op": 1205.273066,
+          "checksum": "66fa112644471d01"
+        },
+        {
+          "operation": "jacobian_to_affine",
+          "iterations": 1500,
+          "elapsed_ns": 64144522,
+          "ns_per_op": 42763.014634,
+          "checksum": "fe83ddce0781754b"
+        },
+        {
+          "operation": "sec1_parse_uncompressed",
+          "iterations": 15000,
+          "elapsed_ns": 9184387,
+          "ns_per_op": 612.29247,
+          "checksum": "ca6d8ee9449a21f7"
+        },
+        {
+          "operation": "sec1_parse_compressed",
+          "iterations": 1500,
+          "elapsed_ns": 61835469,
+          "ns_per_op": 41223.646142,
+          "checksum": "2e4d141d13a14a02"
+        },
+        {
+          "operation": "variable_point_precompute",
+          "iterations": 1500,
+          "elapsed_ns": 152544227,
+          "ns_per_op": 101696.151309,
+          "checksum": "be8cf591adc73157"
+        },
+        {
+          "operation": "wnaf_pair",
+          "iterations": 15000,
+          "elapsed_ns": 16321138,
+          "ns_per_op": 1088.075868,
+          "checksum": "0000000000ee6c5b"
+        },
+        {
+          "operation": "joint_double_scalar_loop_only",
+          "iterations": 150,
+          "elapsed_ns": 100783331,
+          "ns_per_op": 671888.873912,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_internal_complete",
+          "iterations": 150,
+          "elapsed_ns": 119452537,
+          "ns_per_op": 796350.246916,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_public_complete",
+          "iterations": 150,
+          "elapsed_ns": 146410852,
+          "ns_per_op": 976072.346481,
+          "checksum": "0000000000004ce2"
+        },
+        {
+          "operation": "ecdsa_verify_valid_uncompressed",
+          "iterations": 150,
+          "elapsed_ns": 121409459,
+          "ns_per_op": 809396.393597,
+          "checksum": "0000000000000096"
+        }
+      ],
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "label": "field",
+      "command": [
+        "/tmp/p521-field-exp/build/exp/granular",
+        "--iterations",
+        "150"
+      ],
+      "wall_seconds": 1.0439923361409456,
+      "metadata": {
+        "schema": 1,
+        "benchmark": "p521-granular",
+        "backend": "9x58-serial",
+        "window_g": 6,
+        "window_p": 5,
+        "base_iterations": 150,
+        "corpus_size": 16,
+        "fixture_setup_and_validation_ns": 83222249,
+        "clock": "CLOCK_MONOTONIC",
+        "validation": "algebraic, binary reference, timed corpus checksums",
+        "timing_contract": "independent phases; include selection/checksum/barriers; not additive"
+      },
+      "operations": [
+        {
+          "operation": "harness_select_checksum",
+          "iterations": 150000,
+          "elapsed_ns": 85534,
+          "ns_per_op": 0.570227,
+          "checksum": "f790fad23d693de8"
+        },
+        {
+          "operation": "field_add",
+          "iterations": 150000,
+          "elapsed_ns": 1101643,
+          "ns_per_op": 7.344287,
+          "checksum": "96f4eedbfbb8dba0"
+        },
+        {
+          "operation": "field_sub",
+          "iterations": 150000,
+          "elapsed_ns": 1406221,
+          "ns_per_op": 9.374808,
+          "checksum": "582d06c87f1ae9c7"
+        },
+        {
+          "operation": "field_mul",
+          "iterations": 150000,
+          "elapsed_ns": 12713057,
+          "ns_per_op": 84.753713,
+          "checksum": "3e179298dff63275"
+        },
+        {
+          "operation": "field_sqr",
+          "iterations": 150000,
+          "elapsed_ns": 11118150,
+          "ns_per_op": 74.121001,
+          "checksum": "4a0ba197d178dc3d"
+        },
+        {
+          "operation": "field_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 58943677,
+          "ns_per_op": 39295.784663,
+          "checksum": "fe75ac3a366ea298"
+        },
+        {
+          "operation": "harness_coefficient_copy",
+          "iterations": 150000,
+          "elapsed_ns": 396570,
+          "ns_per_op": 2.6438,
+          "checksum": "40000000027fb988"
+        },
+        {
+          "operation": "field_mul_carry_normalize_including_copy",
+          "iterations": 150000,
+          "elapsed_ns": 3150176,
+          "ns_per_op": 21.001173,
+          "checksum": "00000000020d48a8"
+        },
+        {
+          "operation": "scalar_mul",
+          "iterations": 15000,
+          "elapsed_ns": 4985061,
+          "ns_per_op": 332.337401,
+          "checksum": "033a72a3afd46cc6"
+        },
+        {
+          "operation": "scalar_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 44677132,
+          "ns_per_op": 29784.754695,
+          "checksum": "0b6de2cd1f0ab203"
+        },
+        {
+          "operation": "jacobian_double",
+          "iterations": 15000,
+          "elapsed_ns": 12771631,
+          "ns_per_op": 851.44206,
+          "checksum": "1c3820fc66cccc11"
+        },
+        {
+          "operation": "jacobian_mixed_add",
+          "iterations": 15000,
+          "elapsed_ns": 16120496,
+          "ns_per_op": 1074.699747,
+          "checksum": "66fa112644471d01"
+        },
+        {
+          "operation": "jacobian_to_affine",
+          "iterations": 1500,
+          "elapsed_ns": 78376645,
+          "ns_per_op": 52251.09666,
+          "checksum": "fe83ddce0781754b"
+        },
+        {
+          "operation": "sec1_parse_uncompressed",
+          "iterations": 15000,
+          "elapsed_ns": 8485449,
+          "ns_per_op": 565.696601,
+          "checksum": "ca6d8ee9449a21f7"
+        },
+        {
+          "operation": "sec1_parse_compressed",
+          "iterations": 1500,
+          "elapsed_ns": 60136389,
+          "ns_per_op": 40090.925992,
+          "checksum": "2e4d141d13a14a02"
+        },
+        {
+          "operation": "variable_point_precompute",
+          "iterations": 1500,
+          "elapsed_ns": 143016889,
+          "ns_per_op": 95344.592662,
+          "checksum": "be8cf591adc73157"
+        },
+        {
+          "operation": "wnaf_pair",
+          "iterations": 15000,
+          "elapsed_ns": 15605016,
+          "ns_per_op": 1040.33441,
+          "checksum": "0000000000ee6c5b"
+        },
+        {
+          "operation": "joint_double_scalar_loop_only",
+          "iterations": 150,
+          "elapsed_ns": 93799862,
+          "ns_per_op": 625332.41231,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_internal_complete",
+          "iterations": 150,
+          "elapsed_ns": 109195016,
+          "ns_per_op": 727966.772392,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_public_complete",
+          "iterations": 150,
+          "elapsed_ns": 116532088,
+          "ns_per_op": 776880.58683,
+          "checksum": "0000000000004ce2"
+        },
+        {
+          "operation": "ecdsa_verify_valid_uncompressed",
+          "iterations": 150,
+          "elapsed_ns": 114808421,
+          "ns_per_op": 765389.472557,
+          "checksum": "0000000000000096"
+        }
+      ],
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "label": "baseline",
+      "command": [
+        "/home/work/test_shrinks_signet/libp512/build/experiment-baseline/granular",
+        "--iterations",
+        "150"
+      ],
+      "wall_seconds": 1.2952997670508921,
+      "metadata": {
+        "schema": 1,
+        "benchmark": "p521-granular",
+        "backend": "9x58-serial",
+        "window_g": 6,
+        "window_p": 5,
+        "base_iterations": 150,
+        "corpus_size": 16,
+        "fixture_setup_and_validation_ns": 108229764,
+        "clock": "CLOCK_MONOTONIC",
+        "validation": "algebraic, binary reference, timed corpus checksums",
+        "timing_contract": "independent phases; include selection/checksum/barriers; not additive"
+      },
+      "operations": [
+        {
+          "operation": "harness_select_checksum",
+          "iterations": 150000,
+          "elapsed_ns": 84913,
+          "ns_per_op": 0.566086,
+          "checksum": "f790fad23d693de8"
+        },
+        {
+          "operation": "field_add",
+          "iterations": 150000,
+          "elapsed_ns": 1114196,
+          "ns_per_op": 7.427973,
+          "checksum": "96f4eedbfbb8dba0"
+        },
+        {
+          "operation": "field_sub",
+          "iterations": 150000,
+          "elapsed_ns": 1376581,
+          "ns_per_op": 9.177206,
+          "checksum": "582d06c87f1ae9c7"
+        },
+        {
+          "operation": "field_mul",
+          "iterations": 150000,
+          "elapsed_ns": 16170566,
+          "ns_per_op": 107.803773,
+          "checksum": "3e179298dff63275"
+        },
+        {
+          "operation": "field_sqr",
+          "iterations": 150000,
+          "elapsed_ns": 14793593,
+          "ns_per_op": 98.623953,
+          "checksum": "4a0ba197d178dc3d"
+        },
+        {
+          "operation": "field_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 81874963,
+          "ns_per_op": 54583.308597,
+          "checksum": "fe75ac3a366ea298"
+        },
+        {
+          "operation": "harness_coefficient_copy",
+          "iterations": 150000,
+          "elapsed_ns": 397100,
+          "ns_per_op": 2.647334,
+          "checksum": "40000000027fb988"
+        },
+        {
+          "operation": "field_mul_carry_normalize_including_copy",
+          "iterations": 150000,
+          "elapsed_ns": 7462467,
+          "ns_per_op": 49.74978,
+          "checksum": "00000000020d48a8"
+        },
+        {
+          "operation": "scalar_mul",
+          "iterations": 15000,
+          "elapsed_ns": 5027432,
+          "ns_per_op": 335.162133,
+          "checksum": "033a72a3afd46cc6"
+        },
+        {
+          "operation": "scalar_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 49872651,
+          "ns_per_op": 33248.433998,
+          "checksum": "0b6de2cd1f0ab203"
+        },
+        {
+          "operation": "jacobian_double",
+          "iterations": 15000,
+          "elapsed_ns": 14969756,
+          "ns_per_op": 997.983726,
+          "checksum": "1c3820fc66cccc11"
+        },
+        {
+          "operation": "jacobian_mixed_add",
+          "iterations": 15000,
+          "elapsed_ns": 20083697,
+          "ns_per_op": 1338.913136,
+          "checksum": "66fa112644471d01"
+        },
+        {
+          "operation": "jacobian_to_affine",
+          "iterations": 1500,
+          "elapsed_ns": 81069528,
+          "ns_per_op": 54046.351928,
+          "checksum": "fe83ddce0781754b"
+        },
+        {
+          "operation": "sec1_parse_uncompressed",
+          "iterations": 15000,
+          "elapsed_ns": 9356557,
+          "ns_per_op": 623.770462,
+          "checksum": "ca6d8ee9449a21f7"
+        },
+        {
+          "operation": "sec1_parse_compressed",
+          "iterations": 1500,
+          "elapsed_ns": 76904594,
+          "ns_per_op": 51269.729311,
+          "checksum": "2e4d141d13a14a02"
+        },
+        {
+          "operation": "variable_point_precompute",
+          "iterations": 1500,
+          "elapsed_ns": 188348969,
+          "ns_per_op": 125565.979319,
+          "checksum": "be8cf591adc73157"
+        },
+        {
+          "operation": "wnaf_pair",
+          "iterations": 15000,
+          "elapsed_ns": 15072696,
+          "ns_per_op": 1004.846394,
+          "checksum": "0000000000ee6c5b"
+        },
+        {
+          "operation": "joint_double_scalar_loop_only",
+          "iterations": 150,
+          "elapsed_ns": 113655368,
+          "ns_per_op": 757702.453993,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_internal_complete",
+          "iterations": 150,
+          "elapsed_ns": 140212498,
+          "ns_per_op": 934749.986045,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_public_complete",
+          "iterations": 150,
+          "elapsed_ns": 145874891,
+          "ns_per_op": 972499.273097,
+          "checksum": "0000000000004ce2"
+        },
+        {
+          "operation": "ecdsa_verify_valid_uncompressed",
+          "iterations": 150,
+          "elapsed_ns": 139676059,
+          "ns_per_op": 931173.727537,
+          "checksum": "0000000000000096"
+        }
+      ],
+      "stderr": ""
+    },
+    {
+      "round": 4,
+      "label": "baseline",
+      "command": [
+        "/home/work/test_shrinks_signet/libp512/build/experiment-baseline/granular",
+        "--iterations",
+        "150"
+      ],
+      "wall_seconds": 1.299608025001362,
+      "metadata": {
+        "schema": 1,
+        "benchmark": "p521-granular",
+        "backend": "9x58-serial",
+        "window_g": 6,
+        "window_p": 5,
+        "base_iterations": 150,
+        "corpus_size": 16,
+        "fixture_setup_and_validation_ns": 101433685,
+        "clock": "CLOCK_MONOTONIC",
+        "validation": "algebraic, binary reference, timed corpus checksums",
+        "timing_contract": "independent phases; include selection/checksum/barriers; not additive"
+      },
+      "operations": [
+        {
+          "operation": "harness_select_checksum",
+          "iterations": 150000,
+          "elapsed_ns": 84943,
+          "ns_per_op": 0.566286,
+          "checksum": "f790fad23d693de8"
+        },
+        {
+          "operation": "field_add",
+          "iterations": 150000,
+          "elapsed_ns": 1097609,
+          "ns_per_op": 7.317394,
+          "checksum": "96f4eedbfbb8dba0"
+        },
+        {
+          "operation": "field_sub",
+          "iterations": 150000,
+          "elapsed_ns": 1392278,
+          "ns_per_op": 9.281853,
+          "checksum": "582d06c87f1ae9c7"
+        },
+        {
+          "operation": "field_mul",
+          "iterations": 150000,
+          "elapsed_ns": 16410643,
+          "ns_per_op": 109.404287,
+          "checksum": "3e179298dff63275"
+        },
+        {
+          "operation": "field_sqr",
+          "iterations": 150000,
+          "elapsed_ns": 14726106,
+          "ns_per_op": 98.174041,
+          "checksum": "4a0ba197d178dc3d"
+        },
+        {
+          "operation": "field_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 92313342,
+          "ns_per_op": 61542.228019,
+          "checksum": "fe75ac3a366ea298"
+        },
+        {
+          "operation": "harness_coefficient_copy",
+          "iterations": 150000,
+          "elapsed_ns": 397070,
+          "ns_per_op": 2.647134,
+          "checksum": "40000000027fb988"
+        },
+        {
+          "operation": "field_mul_carry_normalize_including_copy",
+          "iterations": 150000,
+          "elapsed_ns": 7570799,
+          "ns_per_op": 50.471993,
+          "checksum": "00000000020d48a8"
+        },
+        {
+          "operation": "scalar_mul",
+          "iterations": 15000,
+          "elapsed_ns": 4949269,
+          "ns_per_op": 329.951275,
+          "checksum": "033a72a3afd46cc6"
+        },
+        {
+          "operation": "scalar_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 44309277,
+          "ns_per_op": 29539.518058,
+          "checksum": "0b6de2cd1f0ab203"
+        },
+        {
+          "operation": "jacobian_double",
+          "iterations": 15000,
+          "elapsed_ns": 15227588,
+          "ns_per_op": 1015.172526,
+          "checksum": "1c3820fc66cccc11"
+        },
+        {
+          "operation": "jacobian_mixed_add",
+          "iterations": 15000,
+          "elapsed_ns": 19733748,
+          "ns_per_op": 1315.583211,
+          "checksum": "66fa112644471d01"
+        },
+        {
+          "operation": "jacobian_to_affine",
+          "iterations": 1500,
+          "elapsed_ns": 86059281,
+          "ns_per_op": 57372.854091,
+          "checksum": "fe83ddce0781754b"
+        },
+        {
+          "operation": "sec1_parse_uncompressed",
+          "iterations": 15000,
+          "elapsed_ns": 14874110,
+          "ns_per_op": 991.607333,
+          "checksum": "ca6d8ee9449a21f7"
+        },
+        {
+          "operation": "sec1_parse_compressed",
+          "iterations": 1500,
+          "elapsed_ns": 76384948,
+          "ns_per_op": 50923.298734,
+          "checksum": "2e4d141d13a14a02"
+        },
+        {
+          "operation": "variable_point_precompute",
+          "iterations": 1500,
+          "elapsed_ns": 189634073,
+          "ns_per_op": 126422.715373,
+          "checksum": "be8cf591adc73157"
+        },
+        {
+          "operation": "wnaf_pair",
+          "iterations": 15000,
+          "elapsed_ns": 14949683,
+          "ns_per_op": 996.64554,
+          "checksum": "0000000000ee6c5b"
+        },
+        {
+          "operation": "joint_double_scalar_loop_only",
+          "iterations": 150,
+          "elapsed_ns": 112674882,
+          "ns_per_op": 751165.881132,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_internal_complete",
+          "iterations": 150,
+          "elapsed_ns": 137333954,
+          "ns_per_op": 915559.69324,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_public_complete",
+          "iterations": 150,
+          "elapsed_ns": 141745319,
+          "ns_per_op": 944968.79261,
+          "checksum": "0000000000004ce2"
+        },
+        {
+          "operation": "ecdsa_verify_valid_uncompressed",
+          "iterations": 150,
+          "elapsed_ns": 142082962,
+          "ns_per_op": 947219.746498,
+          "checksum": "0000000000000096"
+        }
+      ],
+      "stderr": ""
+    },
+    {
+      "round": 4,
+      "label": "field",
+      "command": [
+        "/tmp/p521-field-exp/build/exp/granular",
+        "--iterations",
+        "150"
+      ],
+      "wall_seconds": 1.032201420981437,
+      "metadata": {
+        "schema": 1,
+        "benchmark": "p521-granular",
+        "backend": "9x58-serial",
+        "window_g": 6,
+        "window_p": 5,
+        "base_iterations": 150,
+        "corpus_size": 16,
+        "fixture_setup_and_validation_ns": 83228409,
+        "clock": "CLOCK_MONOTONIC",
+        "validation": "algebraic, binary reference, timed corpus checksums",
+        "timing_contract": "independent phases; include selection/checksum/barriers; not additive"
+      },
+      "operations": [
+        {
+          "operation": "harness_select_checksum",
+          "iterations": 150000,
+          "elapsed_ns": 86214,
+          "ns_per_op": 0.57476,
+          "checksum": "f790fad23d693de8"
+        },
+        {
+          "operation": "field_add",
+          "iterations": 150000,
+          "elapsed_ns": 1116978,
+          "ns_per_op": 7.44652,
+          "checksum": "96f4eedbfbb8dba0"
+        },
+        {
+          "operation": "field_sub",
+          "iterations": 150000,
+          "elapsed_ns": 1435810,
+          "ns_per_op": 9.572067,
+          "checksum": "582d06c87f1ae9c7"
+        },
+        {
+          "operation": "field_mul",
+          "iterations": 150000,
+          "elapsed_ns": 12633168,
+          "ns_per_op": 84.221119,
+          "checksum": "3e179298dff63275"
+        },
+        {
+          "operation": "field_sqr",
+          "iterations": 150000,
+          "elapsed_ns": 11227049,
+          "ns_per_op": 74.846993,
+          "checksum": "4a0ba197d178dc3d"
+        },
+        {
+          "operation": "field_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 60424480,
+          "ns_per_op": 40282.986748,
+          "checksum": "fe75ac3a366ea298"
+        },
+        {
+          "operation": "harness_coefficient_copy",
+          "iterations": 150000,
+          "elapsed_ns": 423607,
+          "ns_per_op": 2.824046,
+          "checksum": "40000000027fb988"
+        },
+        {
+          "operation": "field_mul_carry_normalize_including_copy",
+          "iterations": 150000,
+          "elapsed_ns": 2986746,
+          "ns_per_op": 19.911639,
+          "checksum": "00000000020d48a8"
+        },
+        {
+          "operation": "scalar_mul",
+          "iterations": 15000,
+          "elapsed_ns": 4991707,
+          "ns_per_op": 332.780462,
+          "checksum": "033a72a3afd46cc6"
+        },
+        {
+          "operation": "scalar_inverse",
+          "iterations": 1500,
+          "elapsed_ns": 45754947,
+          "ns_per_op": 30503.298001,
+          "checksum": "0b6de2cd1f0ab203"
+        },
+        {
+          "operation": "jacobian_double",
+          "iterations": 15000,
+          "elapsed_ns": 12380621,
+          "ns_per_op": 825.374729,
+          "checksum": "1c3820fc66cccc11"
+        },
+        {
+          "operation": "jacobian_mixed_add",
+          "iterations": 15000,
+          "elapsed_ns": 16402610,
+          "ns_per_op": 1093.507325,
+          "checksum": "66fa112644471d01"
+        },
+        {
+          "operation": "jacobian_to_affine",
+          "iterations": 1500,
+          "elapsed_ns": 60505360,
+          "ns_per_op": 40336.906755,
+          "checksum": "fe83ddce0781754b"
+        },
+        {
+          "operation": "sec1_parse_uncompressed",
+          "iterations": 15000,
+          "elapsed_ns": 8564560,
+          "ns_per_op": 570.970681,
+          "checksum": "ca6d8ee9449a21f7"
+        },
+        {
+          "operation": "sec1_parse_compressed",
+          "iterations": 1500,
+          "elapsed_ns": 57973621,
+          "ns_per_op": 38649.080632,
+          "checksum": "2e4d141d13a14a02"
+        },
+        {
+          "operation": "variable_point_precompute",
+          "iterations": 1500,
+          "elapsed_ns": 140930521,
+          "ns_per_op": 93953.680558,
+          "checksum": "be8cf591adc73157"
+        },
+        {
+          "operation": "wnaf_pair",
+          "iterations": 15000,
+          "elapsed_ns": 15255667,
+          "ns_per_op": 1017.044469,
+          "checksum": "0000000000ee6c5b"
+        },
+        {
+          "operation": "joint_double_scalar_loop_only",
+          "iterations": 150,
+          "elapsed_ns": 95244103,
+          "ns_per_op": 634960.685857,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_internal_complete",
+          "iterations": 150,
+          "elapsed_ns": 108864912,
+          "ns_per_op": 725766.080432,
+          "checksum": "0b531db903f71ac6"
+        },
+        {
+          "operation": "ecmult_public_complete",
+          "iterations": 150,
+          "elapsed_ns": 119534606,
+          "ns_per_op": 796897.372541,
+          "checksum": "0000000000004ce2"
+        },
+        {
+          "operation": "ecdsa_verify_valid_uncompressed",
+          "iterations": 150,
+          "elapsed_ns": 120404919,
+          "ns_per_op": 802699.459406,
+          "checksum": "0000000000000096"
+        }
+      ],
+      "stderr": ""
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "harness_select_checksum": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 0.58644,
+        "min_ns_per_op": 0.566086,
+        "max_ns_per_op": 0.784573,
+        "range_ns_per_op": 0.218487
+      },
+      "field_add": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 7.496566,
+        "min_ns_per_op": 7.317394,
+        "max_ns_per_op": 8.022014,
+        "range_ns_per_op": 0.7046200000000002
+      },
+      "field_sub": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 9.433267,
+        "min_ns_per_op": 9.177206,
+        "max_ns_per_op": 10.363986,
+        "range_ns_per_op": 1.1867800000000006
+      },
+      "field_mul": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 109.404287,
+        "min_ns_per_op": 107.803773,
+        "max_ns_per_op": 113.388927,
+        "range_ns_per_op": 5.585153999999989
+      },
+      "field_sqr": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 100.188887,
+        "min_ns_per_op": 98.174041,
+        "max_ns_per_op": 105.04432,
+        "range_ns_per_op": 6.8702789999999965
+      },
+      "field_inverse": {
+        "samples": 5,
+        "iterations_per_sample": 1500,
+        "median_ns_per_op": 55338.962004,
+        "min_ns_per_op": 54583.308597,
+        "max_ns_per_op": 61542.228019,
+        "range_ns_per_op": 6958.919421999999
+      },
+      "harness_coefficient_copy": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 2.665694,
+        "min_ns_per_op": 2.647134,
+        "max_ns_per_op": 2.848872,
+        "range_ns_per_op": 0.2017380000000002
+      },
+      "field_mul_carry_normalize_including_copy": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 50.616747,
+        "min_ns_per_op": 49.74978,
+        "max_ns_per_op": 53.124966,
+        "range_ns_per_op": 3.3751859999999994
+      },
+      "scalar_mul": {
+        "samples": 5,
+        "iterations_per_sample": 15000,
+        "median_ns_per_op": 335.162133,
+        "min_ns_per_op": 329.951275,
+        "max_ns_per_op": 354.542537,
+        "range_ns_per_op": 24.591261999999972
+      },
+      "scalar_inverse": {
+        "samples": 5,
+        "iterations_per_sample": 1500,
+        "median_ns_per_op": 31288.442047,
+        "min_ns_per_op": 29539.518058,
+        "max_ns_per_op": 33248.433998,
+        "range_ns_per_op": 3708.915939999999
+      },
+      "jacobian_double": {
+        "samples": 5,
+        "iterations_per_sample": 15000,
+        "median_ns_per_op": 1019.247326,
+        "min_ns_per_op": 997.983726,
+        "max_ns_per_op": 1095.275798,
+        "range_ns_per_op": 97.29207199999985
+      },
+      "jacobian_mixed_add": {
+        "samples": 5,
+        "iterations_per_sample": 15000,
+        "median_ns_per_op": 1404.418657,
+        "min_ns_per_op": 1315.583211,
+        "max_ns_per_op": 2141.692598,
+        "range_ns_per_op": 826.1093870000002
+      },
+      "jacobian_to_affine": {
+        "samples": 5,
+        "iterations_per_sample": 1500,
+        "median_ns_per_op": 56490.136,
+        "min_ns_per_op": 54046.351928,
+        "max_ns_per_op": 57372.854091,
+        "range_ns_per_op": 3326.5021630000047
+      },
+      "sec1_parse_uncompressed": {
+        "samples": 5,
+        "iterations_per_sample": 15000,
+        "median_ns_per_op": 648.092944,
+        "min_ns_per_op": 623.770462,
+        "max_ns_per_op": 991.607333,
+        "range_ns_per_op": 367.8368710000001
+      },
+      "sec1_parse_compressed": {
+        "samples": 5,
+        "iterations_per_sample": 1500,
+        "median_ns_per_op": 52156.523957,
+        "min_ns_per_op": 50923.298734,
+        "max_ns_per_op": 53830.776053,
+        "range_ns_per_op": 2907.477318999998
+      },
+      "variable_point_precompute": {
+        "samples": 5,
+        "iterations_per_sample": 1500,
+        "median_ns_per_op": 129932.771903,
+        "min_ns_per_op": 125565.979319,
+        "max_ns_per_op": 132224.503284,
+        "range_ns_per_op": 6658.523965
+      },
+      "wnaf_pair": {
+        "samples": 5,
+        "iterations_per_sample": 15000,
+        "median_ns_per_op": 1014.102856,
+        "min_ns_per_op": 996.64554,
+        "max_ns_per_op": 1068.036398,
+        "range_ns_per_op": 71.39085799999998
+      },
+      "joint_double_scalar_loop_only": {
+        "samples": 5,
+        "iterations_per_sample": 150,
+        "median_ns_per_op": 794547.779175,
+        "min_ns_per_op": 751165.881132,
+        "max_ns_per_op": 812128.434579,
+        "range_ns_per_op": 60962.553446999984
+      },
+      "ecmult_internal_complete": {
+        "samples": 5,
+        "iterations_per_sample": 150,
+        "median_ns_per_op": 930996.473568,
+        "min_ns_per_op": 909888.907336,
+        "max_ns_per_op": 934749.986045,
+        "range_ns_per_op": 24861.078709000023
+      },
+      "ecmult_public_complete": {
+        "samples": 5,
+        "iterations_per_sample": 150,
+        "median_ns_per_op": 982017.473628,
+        "min_ns_per_op": 944968.79261,
+        "max_ns_per_op": 1079971.49229,
+        "range_ns_per_op": 135002.69967999996
+      },
+      "ecdsa_verify_valid_uncompressed": {
+        "samples": 5,
+        "iterations_per_sample": 150,
+        "median_ns_per_op": 948856.373628,
+        "min_ns_per_op": 931173.727537,
+        "max_ns_per_op": 1091225.659475,
+        "range_ns_per_op": 160051.93193800014
+      }
+    },
+    "field": {
+      "harness_select_checksum": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 0.57476,
+        "min_ns_per_op": 0.55468,
+        "max_ns_per_op": 0.735394,
+        "range_ns_per_op": 0.18071400000000004
+      },
+      "field_add": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 7.916253,
+        "min_ns_per_op": 7.344287,
+        "max_ns_per_op": 8.313181,
+        "range_ns_per_op": 0.9688940000000006
+      },
+      "field_sub": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 9.542867,
+        "min_ns_per_op": 9.374808,
+        "max_ns_per_op": 9.742173,
+        "range_ns_per_op": 0.3673649999999995
+      },
+      "field_mul": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 86.781086,
+        "min_ns_per_op": 84.221119,
+        "max_ns_per_op": 87.880366,
+        "range_ns_per_op": 3.6592469999999935
+      },
+      "field_sqr": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 78.763093,
+        "min_ns_per_op": 74.121001,
+        "max_ns_per_op": 80.897134,
+        "range_ns_per_op": 6.776132999999987
+      },
+      "field_inverse": {
+        "samples": 5,
+        "iterations_per_sample": 1500,
+        "median_ns_per_op": 41082.993926,
+        "min_ns_per_op": 39295.784663,
+        "max_ns_per_op": 43484.699291,
+        "range_ns_per_op": 4188.914627999999
+      },
+      "harness_coefficient_copy": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 2.823641,
+        "min_ns_per_op": 2.6438,
+        "max_ns_per_op": 2.897313,
+        "range_ns_per_op": 0.2535129999999999
+      },
+      "field_mul_carry_normalize_including_copy": {
+        "samples": 5,
+        "iterations_per_sample": 150000,
+        "median_ns_per_op": 21.001173,
+        "min_ns_per_op": 19.911639,
+        "max_ns_per_op": 23.504707,
+        "range_ns_per_op": 3.593067999999999
+      },
+      "scalar_mul": {
+        "samples": 5,
+        "iterations_per_sample": 15000,
+        "median_ns_per_op": 353.719061,
+        "min_ns_per_op": 332.337401,
+        "max_ns_per_op": 356.771393,
+        "range_ns_per_op": 24.43399199999999
+      },
+      "scalar_inverse": {
+        "samples": 5,
+        "iterations_per_sample": 1500,
+        "median_ns_per_op": 30982.002616,
+        "min_ns_per_op": 29784.754695,
+        "max_ns_per_op": 33966.113348,
+        "range_ns_per_op": 4181.358652999999
+      },
+      "jacobian_double": {
+        "samples": 5,
+        "iterations_per_sample": 15000,
+        "median_ns_per_op": 859.7204,
+        "min_ns_per_op": 825.374729,
+        "max_ns_per_op": 942.892799,
+        "range_ns_per_op": 117.51806999999997
+      },
+      "jacobian_mixed_add": {
+        "samples": 5,
+        "iterations_per_sample": 15000,
+        "median_ns_per_op": 1171.955994,
+        "min_ns_per_op": 1074.699747,
+        "max_ns_per_op": 1277.303603,
+        "range_ns_per_op": 202.60385600000018
+      },
+      "jacobian_to_affine": {
+        "samples": 5,
+        "iterations_per_sample": 1500,
+        "median_ns_per_op": 42763.014634,
+        "min_ns_per_op": 40336.906755,
+        "max_ns_per_op": 76961.193389,
+        "range_ns_per_op": 36624.28663399999
+      },
+      "sec1_parse_uncompressed": {
+        "samples": 5,
+        "iterations_per_sample": 15000,
+        "median_ns_per_op": 570.970681,
+        "min_ns_per_op": 548.4104,
+        "max_ns_per_op": 612.29247,
+        "range_ns_per_op": 63.88207
+      },
+      "sec1_parse_compressed": {
+        "samples": 5,
+        "iterations_per_sample": 1500,
+        "median_ns_per_op": 39606.640736,
+        "min_ns_per_op": 38565.441345,
+        "max_ns_per_op": 41223.646142,
+        "range_ns_per_op": 2658.2047969999985
+      },
+      "variable_point_precompute": {
+        "samples": 5,
+        "iterations_per_sample": 1500,
+        "median_ns_per_op": 99145.996695,
+        "min_ns_per_op": 93953.680558,
+        "max_ns_per_op": 101696.151309,
+        "range_ns_per_op": 7742.470751000001
+      },
+      "wnaf_pair": {
+        "samples": 5,
+        "iterations_per_sample": 15000,
+        "median_ns_per_op": 1073.116406,
+        "min_ns_per_op": 1017.044469,
+        "max_ns_per_op": 1099.980607,
+        "range_ns_per_op": 82.93613799999991
+      },
+      "joint_double_scalar_loop_only": {
+        "samples": 5,
+        "iterations_per_sample": 150,
+        "median_ns_per_op": 657437.307139,
+        "min_ns_per_op": 625332.41231,
+        "max_ns_per_op": 671888.873912,
+        "range_ns_per_op": 46556.46160199994
+      },
+      "ecmult_internal_complete": {
+        "samples": 5,
+        "iterations_per_sample": 150,
+        "median_ns_per_op": 773969.599977,
+        "min_ns_per_op": 725766.080432,
+        "max_ns_per_op": 796350.246916,
+        "range_ns_per_op": 70584.16648400004
+      },
+      "ecmult_public_complete": {
+        "samples": 5,
+        "iterations_per_sample": 150,
+        "median_ns_per_op": 821469.385798,
+        "min_ns_per_op": 776880.58683,
+        "max_ns_per_op": 976072.346481,
+        "range_ns_per_op": 199191.7596509999
+      },
+      "ecdsa_verify_valid_uncompressed": {
+        "samples": 5,
+        "iterations_per_sample": 150,
+        "median_ns_per_op": 802699.459406,
+        "min_ns_per_op": 765389.472557,
+        "max_ns_per_op": 812840.71474,
+        "range_ns_per_op": 47451.242182999966
+      }
+    }
+  },
+  "ratios_by_operation": {
+    "harness_select_checksum": {
+      "baseline": 1.0,
+      "field": 1.020321525506298
+    },
+    "field_add": {
+      "baseline": 1.0,
+      "field": 0.9469841350446985
+    },
+    "field_sub": {
+      "baseline": 1.0,
+      "field": 0.9885149819231476
+    },
+    "field_mul": {
+      "baseline": 1.0,
+      "field": 1.2606927620149855
+    },
+    "field_sqr": {
+      "baseline": 1.0,
+      "field": 1.2720283470838303
+    },
+    "field_inverse": {
+      "baseline": 1.0,
+      "field": 1.347004118143831
+    },
+    "harness_coefficient_copy": {
+      "baseline": 1.0,
+      "field": 0.9440626481907579
+    },
+    "field_mul_carry_normalize_including_copy": {
+      "baseline": 1.0,
+      "field": 2.4101866595737294
+    },
+    "scalar_mul": {
+      "baseline": 1.0,
+      "field": 0.9475376646439757
+    },
+    "scalar_inverse": {
+      "baseline": 1.0,
+      "field": 1.0098908851954504
+    },
+    "jacobian_double": {
+      "baseline": 1.0,
+      "field": 1.1855567531025204
+    },
+    "jacobian_mixed_add": {
+      "baseline": 1.0,
+      "field": 1.1983544298507167
+    },
+    "jacobian_to_affine": {
+      "baseline": 1.0,
+      "field": 1.3210045288782295
+    },
+    "sec1_parse_uncompressed": {
+      "baseline": 1.0,
+      "field": 1.13507219471397
+    },
+    "sec1_parse_compressed": {
+      "baseline": 1.0,
+      "field": 1.3168631064838812
+    },
+    "variable_point_precompute": {
+      "baseline": 1.0,
+      "field": 1.3105195997243186
+    },
+    "wnaf_pair": {
+      "baseline": 1.0,
+      "field": 0.9450073173142782
+    },
+    "joint_double_scalar_loop_only": {
+      "baseline": 1.0,
+      "field": 1.208552922913167
+    },
+    "ecmult_internal_complete": {
+      "baseline": 1.0,
+      "field": 1.202885066281242
+    },
+    "ecmult_public_complete": {
+      "baseline": 1.0,
+      "field": 1.1954401352084945
+    },
+    "ecdsa_verify_valid_uncompressed": {
+      "baseline": 1.0,
+      "field": 1.1820817399455539
+    }
+  }
+}
