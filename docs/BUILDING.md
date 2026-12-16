@@ -1,0 +1,96 @@
+# Building, testing, and benchmarking
+
+From the repository root, see also the [README](../README.md), the [implementation guide](IMPLEMENTATION.md), and [CURVE.md](../CURVE.md). The library is experimental; successful checks are not a security audit.
+
+## Requirements and build
+
+The baseline is C99, a C compiler, `make`, and an archiver (`ar`). The default 9×58 field backend requires compiler support for unsigned 128-bit integers, as provided by GCC and Clang. The library has no default external runtime library dependencies. `make all` builds a static archive and two C benchmark executables; it does not install anything:
+
+```sh
+make -j4 all
+# build/58-g6-p5/libp521.a, build/58-g6-p5/bench, build/58-g6-p5/granular
+```
+
+Include `p521.h` from `include/` and link the archive, for example `cc -std=c99 -Iinclude application.c build/58-g6-p5/libp521.a -o application`. Supply your own application and any dependencies it needs. `CC`, `AR`, `CFLAGS`, `CPPFLAGS`, `LDFLAGS`, and `BUILD` may be set on the make command line. Default `CFLAGS` include optimization, debug information and warnings. Paths default to `build/<backend>-g<WINDOW_G>-p<WINDOW_P>`; changes to compiler or flags do not themselves invalidate objects, so choose a fresh `BUILD=build/my-config` for each such configuration. `make clean` removes the whole `build` directory.
+
+## Backends, windows, and cross-compilation
+
+```sh
+make -j4 BACKEND=29 all
+make -j4 BACKEND=58 WINDOW_G=16 WINDOW_P=5 all
+```
+
+`BACKEND=58` uses nine field limbs and 128-bit accumulators; `BACKEND=29` uses eighteen limbs and 64-bit accumulators. Choose 29 explicitly for a 32-bit target. Scalar arithmetic has a portable fallback when 128-bit integers are unavailable. `WINDOW_G` and `WINDOW_P` independently range from 2 through 16, defaulting to 6 and 5; invalid widths fail compilation. Larger windows increase context or scratch size and precomputation cost, not necessarily throughput. Query the public size APIs rather than assuming sizes. See [memory and algorithms](IMPLEMENTATION.md#memory-and-public-group-arithmetic).
+
+Cross-build by supplying a target compiler/archiver and appropriate target flags, sysroot and libraries, e.g. `make BACKEND=29 CC=<target-cc> AR=<target-ar> BUILD=build/target-29 build/target-29/libp521.a`. Replace the placeholders with your toolchain commands. Cross-running tests additionally requires target OpenSSL headers and libraries, a compatible target runtime, and a way to execute the binaries; the Makefile runs them directly, so use a suitable execution environment or run the built binaries on the target. Native 32-bit linking and execution have not been verified; forcing the fallback on a 64-bit host is not a substitute for 32-bit cross-execution.
+
+## Tests
+
+`make check` needs OpenSSL development headers, `libcrypto`, and `pkg-config` (`pkg-config --libs libcrypto` supplies the link flags). Tests include independent OpenSSL arithmetic and EC comparisons, API, hash, secret arithmetic, protocol, signature, HD and Elligator suites. For nonstandard OpenSSL locations, pass appropriate include and link flags via `CPPFLAGS` and `LDFLAGS` and configure `PKG_CONFIG_PATH` as needed.
+
+```sh
+make -j4 check
+make -j4 BACKEND=29 check
+# Force the 29-bit backend and the no-128-bit scalar fallback on this host:
+make check-portable
+# API window matrix and invalid-width compile checks (can be expensive):
+python3 tests/check_windows.py
+# Optional restricted matrix; asymmetric boundary cases are still included:
+python3 tests/check_windows.py --backends 29 --windows 2 5 16
+```
+
+The window script runs `test_api`, not the entire suite, at each configuration. The optional secret-flow probe requires Clang and a working MemorySanitizer runtime:
+
+```sh
+make BACKEND=58 check-secret-flow
+make BACKEND=29 check-secret-flow
+```
+
+`MSAN_CC` selects its compiler. This probes some tainted-secret branch/address flows with parameter/return checking disabled for intentional taint; it is not a proof of constant-time execution or complete protocol coverage. A separate sanitizer build can be made, for example:
+
+```sh
+make -j4 BACKEND=58 BUILD=build/sanitize-58 \
+  CFLAGS='-O1 -g -std=c99 -Wall -Wextra -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie' \
+  LDFLAGS='-fsanitize=address,undefined -no-pie' all check
+```
+
+## Differential fuzzing
+
+This optional target needs Clang with libFuzzer, AddressSanitizer and UndefinedBehaviorSanitizer, plus OpenSSL 3.2 or later, an EC provider supporting deterministic RFC6979 ECDSA `nonce-type=1`, development files, `pkg-config`, and Python 3 for corpus generation. The oracle checks provider support at startup and fails if it is unavailable. It compiles both field backends into one executable. OpenSSL independently checks arithmetic, point encodings, equations, ECDSA, ECDH and SHAKE; custom Schnorr, HD and Elligator cases also use cross-backend checks and composed OpenSSL primitives. This is not an independent implementation of every protocol.
+
+```sh
+make fuzz-smoke                  # builds, generates corpus, requests 256 runs
+make fuzz fuzz-corpus
+build/fuzz-g6-p5/differential build/fuzz-g6-p5/corpus -runs=500 -seed=521 -max_len=4096 -timeout=20 -artifact_prefix=build/fuzz-g6-p5/
+# Replay one saved libFuzzer artifact without a mutation campaign:
+build/fuzz-g6-p5/differential path/to/artifact
+```
+
+LibFuzzer executes the seed corpus even when it contains more files than the
+requested run count. Without `-runs` or another limit, a corpus-directory
+invocation starts an ongoing mutation campaign; stop it explicitly.
+
+`FUZZ_BUILD` changes the build/corpus directory; `WINDOW_G` and `WINDOW_P` affect its default name. Use synthetic keys only: libFuzzer preserves failing input bytes. The structured corpus contains malformed and canonical encodings, scalar boundaries, hash, signature, HD and Elligator cases. Preserve failure artifacts and the configuration for replay.
+
+An optional persistent Go oracle checks the upstream profile as well, including Schnorr and HD. It requires Go 1.24 or later, Git, and access to the pinned upstream checkout or network access to obtain it; it is only built on explicit request:
+
+```sh
+make fuzz-go FUZZ_REFERENCE=/tmp/libp521-reference
+P521_FUZZ_GO="$PWD/build/fuzz-g6-p5/go-oracle" \
+  build/fuzz-g6-p5/differential build/fuzz-g6-p5/corpus -runs=500 -seed=521 -max_len=4096 -timeout=20 -artifact_prefix=build/fuzz-g6-p5/
+```
+
+The helper uses the pinned upstream revision specified in `bench/compare.py`. With `P521_FUZZ_GO` unset no Go oracle is started; when set, oracle startup or protocol failures are fatal rather than silently ignored.
+
+## Benchmarks
+
+```sh
+make bench                       # default public equation, ECDSA, field timings
+make granular                    # detailed independent phases, 100 base iterations
+build/58-g6-p5/bench --iterations 1000
+python3 bench/granular.py --binary current=build/58-g6-p5/granular \
+  --samples 5 --iterations 100 --output build/granular-current.json
+make compare                     # Go reference comparison; needs Go, Git and reference checkout/network
+```
+
+The granular script can accept multiple `--binary label=path` arguments and optionally `--cpu auto`; it records samples, checksums and host metadata. Its phases include selection/checksum overhead and are not additive. The comparison's matched public equation workload should not be confused with comparing ECDSA and Schnorr as equivalent protocols. Report compiler, backend, window settings, CPU and measurement conditions. Measurements and AVX2 results in the historical sections of [CURVE.md](../CURVE.md) describe earlier code, not current performance; AVX2 has been removed.
