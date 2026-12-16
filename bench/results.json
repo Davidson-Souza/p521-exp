@@ -1,0 +1,389 @@
+{
+  "baseline_scope": "upstream mulBase(a).add(P.mul(b)); separate scalar multiplications, not joint wNAF",
+  "c_results": [
+    {
+      "binary": "/home/work/test_shrinks_signet/libp512/build/58-g6-p5/bench",
+      "max_ns_per_op": 2036470.5,
+      "median_ns_per_op": 2006696.7,
+      "min_ns_per_op": 1955152.19,
+      "samples": [
+        {
+          "metadata": {
+            "backend": "9x58-serial",
+            "context_init_ns": 723972,
+            "implementation": "c",
+            "scratch_init_ns": 14174,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 2006696.7,
+            "operation": "aG+bP"
+          }
+        },
+        {
+          "metadata": {
+            "backend": "9x58-serial",
+            "context_init_ns": 610070,
+            "implementation": "c",
+            "scratch_init_ns": 49148,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 1955152.19,
+            "operation": "aG+bP"
+          }
+        },
+        {
+          "metadata": {
+            "backend": "9x58-serial",
+            "context_init_ns": 767586,
+            "implementation": "c",
+            "scratch_init_ns": 20240,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 2035310.73,
+            "operation": "aG+bP"
+          }
+        },
+        {
+          "metadata": {
+            "backend": "9x58-serial",
+            "context_init_ns": 757955,
+            "implementation": "c",
+            "scratch_init_ns": 2762,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 2036470.5,
+            "operation": "aG+bP"
+          }
+        },
+        {
+          "metadata": {
+            "backend": "9x58-serial",
+            "context_init_ns": 770919,
+            "implementation": "c",
+            "scratch_init_ns": 3033,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 1957666.32,
+            "operation": "aG+bP"
+          }
+        }
+      ],
+      "speedup_vs_upstream_separate_multiply": 0.7839371221370923
+    },
+    {
+      "binary": "/home/work/test_shrinks_signet/libp512/build/29-g6-p5/bench",
+      "max_ns_per_op": 2528348.88,
+      "median_ns_per_op": 2473832.4,
+      "min_ns_per_op": 2455662.06,
+      "samples": [
+        {
+          "metadata": {
+            "backend": "18x29-serial",
+            "context_init_ns": 755874,
+            "implementation": "c",
+            "scratch_init_ns": 8819,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 2473832.4,
+            "operation": "aG+bP"
+          }
+        },
+        {
+          "metadata": {
+            "backend": "18x29-serial",
+            "context_init_ns": 330395,
+            "implementation": "c",
+            "scratch_init_ns": 3614,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 2455662.06,
+            "operation": "aG+bP"
+          }
+        },
+        {
+          "metadata": {
+            "backend": "18x29-serial",
+            "context_init_ns": 329585,
+            "implementation": "c",
+            "scratch_init_ns": 1011,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 2468697.79,
+            "operation": "aG+bP"
+          }
+        },
+        {
+          "metadata": {
+            "backend": "18x29-serial",
+            "context_init_ns": 766775,
+            "implementation": "c",
+            "scratch_init_ns": 2453,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 2502804.62,
+            "operation": "aG+bP"
+          }
+        },
+        {
+          "metadata": {
+            "backend": "18x29-serial",
+            "context_init_ns": 747876,
+            "implementation": "c",
+            "scratch_init_ns": 2422,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 2528348.88,
+            "operation": "aG+bP"
+          }
+        }
+      ],
+      "speedup_vs_upstream_separate_multiply": 0.6359056644257712
+    },
+    {
+      "binary": "/home/work/test_shrinks_signet/libp512/build/avx2-g6-p5/bench",
+      "max_ns_per_op": 2503869.55,
+      "median_ns_per_op": 2390808.92,
+      "min_ns_per_op": 2309249.46,
+      "samples": [
+        {
+          "metadata": {
+            "backend": "18x29-avx2",
+            "context_init_ns": 754933,
+            "implementation": "c",
+            "scratch_init_ns": 2543,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 2503869.55,
+            "operation": "aG+bP"
+          }
+        },
+        {
+          "metadata": {
+            "backend": "18x29-avx2",
+            "context_init_ns": 1965123,
+            "implementation": "c",
+            "scratch_init_ns": 3543,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 2402072.05,
+            "operation": "aG+bP"
+          }
+        },
+        {
+          "metadata": {
+            "backend": "18x29-avx2",
+            "context_init_ns": 710469,
+            "implementation": "c",
+            "scratch_init_ns": 7898,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 2356693.26,
+            "operation": "aG+bP"
+          }
+        },
+        {
+          "metadata": {
+            "backend": "18x29-avx2",
+            "context_init_ns": 754392,
+            "implementation": "c",
+            "scratch_init_ns": 9889,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 2390808.92,
+            "operation": "aG+bP"
+          }
+        },
+        {
+          "metadata": {
+            "backend": "18x29-avx2",
+            "context_init_ns": 748596,
+            "implementation": "c",
+            "scratch_init_ns": 9349,
+            "window_g": 6,
+            "window_p": 5
+          },
+          "timing": {
+            "checksum": 120077,
+            "corpus_size": 32,
+            "iterations": 1000,
+            "ns_per_op": 2309249.46,
+            "operation": "aG+bP"
+          }
+        }
+      ],
+      "speedup_vs_upstream_separate_multiply": 0.6579881908755804
+    }
+  ],
+  "differential_vectors": 53,
+  "equation": "aG+bP; canonical scalars, validated SEC1 input, uncompressed output",
+  "go_version": "go version go1.27.4-X:nodwarf5 linux/amd64",
+  "machine": "x86_64",
+  "platform": "Linux-7.2.15-hardened1-1-hardened-x86_64-with-glibc2.44",
+  "protocol_scope": "equation only; upstream Schnorr is not ECDSA; C ECDSA timings are unmatched",
+  "python_version": "3.14.10",
+  "random_vectors": 32,
+  "seed": "SHAKE256(libp521-comparison-v1:<index>:<role>) modulo n",
+  "timing_scope": "hot equation including decoding/validation and serialization; setup reported separately; process startup excluded; rotated interleaved samples",
+  "upstream": {
+    "binary": "/tmp/p521-comparison-r8isrz3g/reference",
+    "max_ns_per_op": 1628861.632,
+    "median_ns_per_op": 1573124.036,
+    "min_ns_per_op": 1496482.607,
+    "samples": [
+      {
+        "metadata": {
+          "baseline": "upstream separate mulBase(a)+P.mul(b), not joint wNAF",
+          "commit": "848ce8e45789d1e3e310203b5d0944752354abce",
+          "generator_table_rebuild_ns": 13535564,
+          "implementation": "Roasbeef/libp521",
+          "setup_note": "package-init table construction excluded; explicit rebuild measured separately"
+        },
+        "timing": {
+          "checksum": 120077,
+          "corpus_size": 32,
+          "iterations": 1000,
+          "ns_per_op": 1573215.028,
+          "operation": "aG+bP"
+        }
+      },
+      {
+        "metadata": {
+          "baseline": "upstream separate mulBase(a)+P.mul(b), not joint wNAF",
+          "commit": "848ce8e45789d1e3e310203b5d0944752354abce",
+          "generator_table_rebuild_ns": 4136930,
+          "implementation": "Roasbeef/libp521",
+          "setup_note": "package-init table construction excluded; explicit rebuild measured separately"
+        },
+        "timing": {
+          "checksum": 120077,
+          "corpus_size": 32,
+          "iterations": 1000,
+          "ns_per_op": 1496482.607,
+          "operation": "aG+bP"
+        }
+      },
+      {
+        "metadata": {
+          "baseline": "upstream separate mulBase(a)+P.mul(b), not joint wNAF",
+          "commit": "848ce8e45789d1e3e310203b5d0944752354abce",
+          "generator_table_rebuild_ns": 4852213,
+          "implementation": "Roasbeef/libp521",
+          "setup_note": "package-init table construction excluded; explicit rebuild measured separately"
+        },
+        "timing": {
+          "checksum": 120077,
+          "corpus_size": 32,
+          "iterations": 1000,
+          "ns_per_op": 1568707.016,
+          "operation": "aG+bP"
+        }
+      },
+      {
+        "metadata": {
+          "baseline": "upstream separate mulBase(a)+P.mul(b), not joint wNAF",
+          "commit": "848ce8e45789d1e3e310203b5d0944752354abce",
+          "generator_table_rebuild_ns": 7459437,
+          "implementation": "Roasbeef/libp521",
+          "setup_note": "package-init table construction excluded; explicit rebuild measured separately"
+        },
+        "timing": {
+          "checksum": 120077,
+          "corpus_size": 32,
+          "iterations": 1000,
+          "ns_per_op": 1628861.632,
+          "operation": "aG+bP"
+        }
+      },
+      {
+        "metadata": {
+          "baseline": "upstream separate mulBase(a)+P.mul(b), not joint wNAF",
+          "commit": "848ce8e45789d1e3e310203b5d0944752354abce",
+          "generator_table_rebuild_ns": 7979299,
+          "implementation": "Roasbeef/libp521",
+          "setup_note": "package-init table construction excluded; explicit rebuild measured separately"
+        },
+        "timing": {
+          "checksum": 120077,
+          "corpus_size": 32,
+          "iterations": 1000,
+          "ns_per_op": 1573124.036,
+          "operation": "aG+bP"
+        }
+      }
+    ]
+  },
+  "upstream_commit": "848ce8e45789d1e3e310203b5d0944752354abce",
+  "upstream_url": "https://github.com/Roasbeef/libp521.git",
+  "vector_sha256": "9480b620be28c529345cea1a4df98a40be8014f3526c717a742d3b88f50a85bb",
+  "workload_sha256": "8337e4bddb587064185c1574bb2442bb323b75f5b14db669d538655f811c7a4c"
+}

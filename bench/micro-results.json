@@ -1,0 +1,348 @@
+{
+  "compiler": "cc (GCC) 16.2.1 20260810",
+  "cflags": "-O3 -g -std=c99 -Wall -Wextra -Wshadow -Wstrict-prototypes; AVX2 adds -mavx2",
+  "scope": "Standalone fixed public fixture, three rotating interleaved samples; not the upstream corpus",
+  "samples": {
+    "58": [
+      [
+        {
+          "implementation": "c",
+          "backend": "9x58-serial",
+          "window_g": 6,
+          "window_p": 5,
+          "context_init_ns": 574966,
+          "scratch_init_ns": 11201
+        },
+        {
+          "operation": "aG+bP",
+          "iterations": 1000,
+          "corpus_size": 1,
+          "ns_per_op": 2013030.46,
+          "checksum": 110270
+        },
+        {
+          "operation": "ECDSA_verify",
+          "baseline": "unmatched: upstream Schnorr is a different protocol",
+          "iterations": 1000,
+          "ns_per_op": 1933525.63
+        },
+        {
+          "operation": "field_mul_chain",
+          "iterations": 1000000,
+          "ns_per_op": 145.47,
+          "checksum": 3410717032
+        },
+        {
+          "operation": "field_sqr_chain",
+          "iterations": 1000000,
+          "ns_per_op": 132.86,
+          "checksum": 2513123715
+        }
+      ],
+      [
+        {
+          "implementation": "c",
+          "backend": "9x58-serial",
+          "window_g": 6,
+          "window_p": 5,
+          "context_init_ns": 627397,
+          "scratch_init_ns": 2482
+        },
+        {
+          "operation": "aG+bP",
+          "iterations": 1000,
+          "corpus_size": 1,
+          "ns_per_op": 1984613.04,
+          "checksum": 110270
+        },
+        {
+          "operation": "ECDSA_verify",
+          "baseline": "unmatched: upstream Schnorr is a different protocol",
+          "iterations": 1000,
+          "ns_per_op": 1941699.11
+        },
+        {
+          "operation": "field_mul_chain",
+          "iterations": 1000000,
+          "ns_per_op": 156.32,
+          "checksum": 3410717032
+        },
+        {
+          "operation": "field_sqr_chain",
+          "iterations": 1000000,
+          "ns_per_op": 142.89,
+          "checksum": 2513123715
+        }
+      ],
+      [
+        {
+          "implementation": "c",
+          "backend": "9x58-serial",
+          "window_g": 6,
+          "window_p": 5,
+          "context_init_ns": 239256,
+          "scratch_init_ns": 991
+        },
+        {
+          "operation": "aG+bP",
+          "iterations": 1000,
+          "corpus_size": 1,
+          "ns_per_op": 1980312.83,
+          "checksum": 110270
+        },
+        {
+          "operation": "ECDSA_verify",
+          "baseline": "unmatched: upstream Schnorr is a different protocol",
+          "iterations": 1000,
+          "ns_per_op": 1946770.16
+        },
+        {
+          "operation": "field_mul_chain",
+          "iterations": 1000000,
+          "ns_per_op": 151.74,
+          "checksum": 3410717032
+        },
+        {
+          "operation": "field_sqr_chain",
+          "iterations": 1000000,
+          "ns_per_op": 146.72,
+          "checksum": 2513123715
+        }
+      ]
+    ],
+    "29": [
+      [
+        {
+          "implementation": "c",
+          "backend": "18x29-serial",
+          "window_g": 6,
+          "window_p": 5,
+          "context_init_ns": 482535,
+          "scratch_init_ns": 71230
+        },
+        {
+          "operation": "aG+bP",
+          "iterations": 1000,
+          "corpus_size": 1,
+          "ns_per_op": 2509732.15,
+          "checksum": 110270
+        },
+        {
+          "operation": "ECDSA_verify",
+          "baseline": "unmatched: upstream Schnorr is a different protocol",
+          "iterations": 1000,
+          "ns_per_op": 2431284.6
+        },
+        {
+          "operation": "field_mul_chain",
+          "iterations": 1000000,
+          "ns_per_op": 230.09,
+          "checksum": 3410717032
+        },
+        {
+          "operation": "field_sqr_chain",
+          "iterations": 1000000,
+          "ns_per_op": 183.12,
+          "checksum": 2513123715
+        }
+      ],
+      [
+        {
+          "implementation": "c",
+          "backend": "18x29-serial",
+          "window_g": 6,
+          "window_p": 5,
+          "context_init_ns": 935589,
+          "scratch_init_ns": 15265
+        },
+        {
+          "operation": "aG+bP",
+          "iterations": 1000,
+          "corpus_size": 1,
+          "ns_per_op": 2570434.57,
+          "checksum": 110270
+        },
+        {
+          "operation": "ECDSA_verify",
+          "baseline": "unmatched: upstream Schnorr is a different protocol",
+          "iterations": 1000,
+          "ns_per_op": 2427662.98
+        },
+        {
+          "operation": "field_mul_chain",
+          "iterations": 1000000,
+          "ns_per_op": 228.78,
+          "checksum": 3410717032
+        },
+        {
+          "operation": "field_sqr_chain",
+          "iterations": 1000000,
+          "ns_per_op": 182.64,
+          "checksum": 2513123715
+        }
+      ],
+      [
+        {
+          "implementation": "c",
+          "backend": "18x29-serial",
+          "window_g": 6,
+          "window_p": 5,
+          "context_init_ns": 319054,
+          "scratch_init_ns": 1301
+        },
+        {
+          "operation": "aG+bP",
+          "iterations": 1000,
+          "corpus_size": 1,
+          "ns_per_op": 2534178.87,
+          "checksum": 110270
+        },
+        {
+          "operation": "ECDSA_verify",
+          "baseline": "unmatched: upstream Schnorr is a different protocol",
+          "iterations": 1000,
+          "ns_per_op": 2443778.09
+        },
+        {
+          "operation": "field_mul_chain",
+          "iterations": 1000000,
+          "ns_per_op": 232.73,
+          "checksum": 3410717032
+        },
+        {
+          "operation": "field_sqr_chain",
+          "iterations": 1000000,
+          "ns_per_op": 187.83,
+          "checksum": 2513123715
+        }
+      ]
+    ],
+    "avx2": [
+      [
+        {
+          "implementation": "c",
+          "backend": "18x29-avx2",
+          "window_g": 6,
+          "window_p": 5,
+          "context_init_ns": 874081,
+          "scratch_init_ns": 10981
+        },
+        {
+          "operation": "aG+bP",
+          "iterations": 1000,
+          "corpus_size": 1,
+          "ns_per_op": 2328637.05,
+          "checksum": 110270
+        },
+        {
+          "operation": "ECDSA_verify",
+          "baseline": "unmatched: upstream Schnorr is a different protocol",
+          "iterations": 1000,
+          "ns_per_op": 2264564.99
+        },
+        {
+          "operation": "field_mul_chain",
+          "iterations": 1000000,
+          "ns_per_op": 225.32,
+          "checksum": 3410717032
+        },
+        {
+          "operation": "field_sqr_chain",
+          "iterations": 1000000,
+          "ns_per_op": 177.72,
+          "checksum": 2513123715
+        }
+      ],
+      [
+        {
+          "implementation": "c",
+          "backend": "18x29-avx2",
+          "window_g": 6,
+          "window_p": 5,
+          "context_init_ns": 838064,
+          "scratch_init_ns": 10771
+        },
+        {
+          "operation": "aG+bP",
+          "iterations": 1000,
+          "corpus_size": 1,
+          "ns_per_op": 2325942.81,
+          "checksum": 110270
+        },
+        {
+          "operation": "ECDSA_verify",
+          "baseline": "unmatched: upstream Schnorr is a different protocol",
+          "iterations": 1000,
+          "ns_per_op": 2302628.81
+        },
+        {
+          "operation": "field_mul_chain",
+          "iterations": 1000000,
+          "ns_per_op": 229.79,
+          "checksum": 3410717032
+        },
+        {
+          "operation": "field_sqr_chain",
+          "iterations": 1000000,
+          "ns_per_op": 170.69,
+          "checksum": 2513123715
+        }
+      ],
+      [
+        {
+          "implementation": "c",
+          "backend": "18x29-avx2",
+          "window_g": 6,
+          "window_p": 5,
+          "context_init_ns": 1021845,
+          "scratch_init_ns": 3414
+        },
+        {
+          "operation": "aG+bP",
+          "iterations": 1000,
+          "corpus_size": 1,
+          "ns_per_op": 2396152.52,
+          "checksum": 110270
+        },
+        {
+          "operation": "ECDSA_verify",
+          "baseline": "unmatched: upstream Schnorr is a different protocol",
+          "iterations": 1000,
+          "ns_per_op": 2269557.78
+        },
+        {
+          "operation": "field_mul_chain",
+          "iterations": 1000000,
+          "ns_per_op": 224.07,
+          "checksum": 3410717032
+        },
+        {
+          "operation": "field_sqr_chain",
+          "iterations": 1000000,
+          "ns_per_op": 178.48,
+          "checksum": 2513123715
+        }
+      ]
+    ]
+  },
+  "medians_ns_per_op": {
+    "58": {
+      "aG+bP": 1984613.04,
+      "ECDSA_verify": 1941699.11,
+      "field_mul_chain": 151.74,
+      "field_sqr_chain": 142.89
+    },
+    "29": {
+      "aG+bP": 2534178.87,
+      "ECDSA_verify": 2431284.6,
+      "field_mul_chain": 230.09,
+      "field_sqr_chain": 183.12
+    },
+    "avx2": {
+      "aG+bP": 2328637.05,
+      "ECDSA_verify": 2269557.78,
+      "field_mul_chain": 225.32,
+      "field_sqr_chain": 177.72
+    }
+  }
+}
